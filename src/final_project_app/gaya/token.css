@@ -1,0 +1,169 @@
+/* Warna, ukuran teks, dan bayangan dari Figma (halaman "Design System"). */
+:root {
+  --white: #ffffff;
+  --primer-900: #0e2f52;
+  --primer-800: #0f3459;
+  --primer: #144272;
+  --primer-terang: #1e4e8c;
+  --primer-300: #93a9c9;
+  --primer-200: #c7d4e5;
+  --primer-100: #e3ebf5;
+  --primer-50: #f1f5fa;
+  --info-50: #e8eff9;
+  --aksen: #eab308;
+  --aksen-700: #a16207;
+  --aksen-100: #fef9c3;
+  --grafik-biru: #2b63b0;
+  --grafik-amber: #ca8a04;
+  --grafik-amber-pudar: rgb(202 138 4 / 0.3);
+  --grafik-abu: #94a3b8;
+  --teks: #1e293b;
+  --teks-sekunder: #64748b;
+  --garis: #cbd5e1;
+  --garis-lembut: #e2e8f0;
+  --kanvas: #f5f7fa;
+  --sukses: #10b981;
+  --sukses-700: #047857;
+  --sukses-100: #d1fae5;
+  --sukses-50: #ecfdf5;
+  --bahaya: #ef4444;
+  --bahaya-700: #b91c1c;
+  --bahaya-100: #fee2e2;
+  --bahaya-50: #fef2f2;
+  --peringatan: #f59e0b;
+  --peringatan-700: #b45309;
+  --peringatan-100: #fef3c7;
+  --peringatan-50: #fffbeb;
+
+  --bayangan-kartu: 0 1px 3px rgb(15 23 41 / 0.06), 0 4px 12px -2px rgb(15 23 41 / 0.05);
+  --bayangan-segmen: 0 1px 2px rgb(15 23 41 / 0.08);
+  --bayangan-tooltip: 0 4px 12px rgb(15 23 41 / 0.1);
+  --bayangan-menu: 0 8px 24px rgb(20 41 77 / 0.12);
+  --bayangan-toast: 0 8px 24px rgb(15 23 41 / 0.25);
+  --bayangan-modal: 0 12px 32px rgb(15 23 41 / 0.18);
+  --bayangan-masuk: 0 12px 32px rgb(20 41 77 / 0.1);
+}
+
+/* Gaya teks. Nama t-h1, t-kecil, dan seterusnya mengikuti nama gaya di Figma. */
+.t-kpi {
+  font-size: 30px;
+  line-height: 38px;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.t-h1 {
+  font-size: 26px;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.t-h2 {
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.005em;
+  font-weight: 600;
+}
+
+.t-h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.t-body {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.t-kecil {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.t-sel {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.t-kepala-tabel {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.01em;
+  font-weight: 600;
+}
+
+.t-label {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.t-badge {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+.t-11 {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.t-12 {
+  font-size: 12px;
+  line-height: 15px;
+}
+
+.t-13 {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.t-14 {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.t-15 {
+  font-size: 15px;
+  line-height: 19px;
+}
+
+.t-16 {
+  font-size: 16px;
+  line-height: 20px;
+}
+
+.t-18 {
+  font-size: 18px;
+  line-height: 23px;
+}
+
+.t-20 {
+  font-size: 20px;
+  line-height: 25px;
+}
+
+.t-22 {
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.t-26 {
+  font-size: 26px;
+  line-height: 33px;
+}
+
+.sedang { font-weight: 500; }
+.semi { font-weight: 600; }
+.tebal { font-weight: 700; }
+
+.redup { color: var(--teks-sekunder); }
+.biru { color: var(--primer-terang); }
+.hijau { color: var(--sukses-700); }
+.merah { color: var(--bahaya-700); }
+.amber { color: var(--peringatan-700); }
