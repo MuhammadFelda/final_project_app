@@ -1,17 +1,43 @@
 [project]
 name = "final-project-app"
 version = "0.1.0"
-description = "Add your description here"
+description = "Dashboard kinerja penelitian, pengabdian, publikasi, dan HKI PENS"
 readme = "README.md"
 authors = [
     { name = "MuhammadFelda", email = "ifelfelda27@gmail.com" }
 ]
 requires-python = ">=3.11"
-dependencies = []
-
-[project.scripts]
-final-project-app = "final_project_app:main"
+dependencies = [
+    "markupsafe>=3,<4",
+    "numpy>=2.4.6",
+    "pandas>=3.1.2",
+    "plotly>=6.9,<7",
+    "psycopg[binary]>=3.2,<4",
+    "streamlit==1.68.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.15",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# E/W gaya dasar, F kesalahan nyata, I urutan impor, UP penulisan modern,
+# B jebakan umum, SIM penyederhanaan, N penamaan.
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "N"]
+
+[tool.ruff.lint.per-file-ignores]
+# Data ikon dan daftar unit lebih mudah dibaca satu baris per isi.
+"src/final_project_app/komponen/ikon.py" = ["E501"]
+"src/final_project_app/domain/unit.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

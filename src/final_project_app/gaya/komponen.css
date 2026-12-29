@@ -1,0 +1,428 @@
+/* Komponen tampilan: kartu, catatan, label, tabel, dan grafik kecil. */
+
+/* ---------- Dasar ---------- */
+
+:where(.stHtml) :is(h1, h2, h3, p, ul, ol, li, hr, table) {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+:where(.stHtml) :is(h1, h2, h3, th) {
+  color: inherit;
+  text-align: inherit;
+  letter-spacing: 0;
+}
+
+.stHtml :is(ul, ol):not(.kartu) {
+  padding: 0;
+  list-style: none;
+}
+
+.stHtml :where(*) {
+  box-sizing: border-box;
+}
+
+.stHtml > span {
+  display: flex;
+  width: fit-content;
+}
+
+.ikon {
+  flex-shrink: 0;
+  max-width: none;
+}
+
+.tumpuk {
+  display: flex;
+  flex-direction: column;
+}
+
+.deret {
+  display: flex;
+  align-items: center;
+}
+
+.renggang {
+  justify-content: space-between;
+}
+
+.petak {
+  display: grid;
+  gap: 16px;
+}
+
+.petak-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.petak-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.petak-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+.j2 { gap: 2px; }
+.j4 { gap: 4px; }
+.j6 { gap: 6px; }
+.j8 { gap: 8px; }
+.j10 { gap: 10px; }
+.j12 { gap: 12px; }
+.j14 { gap: 14px; }
+.j16 { gap: 16px; }
+
+/* ---------- Kartu ---------- */
+
+.kartu,
+[class*="st-key-kartu-"] {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.kartu-bayangan,
+[class*="st-key-kartu-bayangan-"] {
+  box-shadow: var(--bayangan-kartu);
+}
+
+.kartu-lembut {
+  border-color: var(--garis-lembut);
+}
+
+/* ---------- Kotak angka ---------- */
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 170px;
+  padding: 16px;
+  border: 1px solid var(--garis-lembut);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: var(--bayangan-kartu);
+}
+
+.kpi-ikon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--primer-100);
+}
+
+/* ---------- Kotak catatan ---------- */
+
+.callout {
+  display: flex;
+  gap: 16px;
+  padding: 18px 24px 18px 20px;
+  border-left: 4px solid var(--primer);
+  border-radius: 10px;
+}
+
+.callout-info { background: var(--info-50); }
+.callout-info-tegas { background: var(--primer-100); }
+.callout-peringatan { border-color: var(--peringatan); background: var(--peringatan-50); }
+
+/* ---------- Label kecil ---------- */
+
+.chip {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 999px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.chip-primer { background: var(--primer); color: var(--white); }
+.chip-info { background: var(--info-50); color: var(--primer-terang); }
+.chip-sukses { background: var(--sukses-50); color: var(--sukses-700); }
+.chip-peringatan { background: var(--peringatan-50); color: var(--peringatan-700); }
+.chip-bahaya { background: var(--bahaya-50); color: var(--bahaya-700); }
+.chip-netral { background: var(--primer-50); color: var(--teks-sekunder); }
+
+.lencana {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.lencana-sukses { background: var(--sukses-50); color: var(--sukses-700); }
+.lencana-bahaya { background: var(--bahaya-50); color: var(--bahaya-700); }
+.lencana-peringatan { background: var(--peringatan-50); color: var(--peringatan-700); }
+
+.tanda {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.1em;
+  vertical-align: -0.1em;
+}
+
+/* ---------- Keterangan warna grafik ---------- */
+
+.legenda,
+.legenda li {
+  display: flex;
+  align-items: center;
+}
+
+.legenda { gap: 16px; }
+
+.legenda li {
+  gap: 6px;
+  color: var(--teks-sekunder);
+  font-size: 12px;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.legenda-garis li {
+  gap: 8px;
+  color: var(--teks);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.legenda-garis span {
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.legenda-kotak span {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* ---------- Skala 0–100% ---------- */
+
+/* Garis bantu tiap 25%, dan garis target di posisi --target. */
+.skala {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-right: 1px solid var(--garis-lembut);
+  background: repeating-linear-gradient(to right, var(--garis-lembut) 0 1px, transparent 1px 25%);
+}
+
+.skala::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--target) - 1px);
+  width: 2px;
+  background: var(--teks);
+}
+
+.skala i { position: absolute; }
+
+.sumbu-persen {
+  display: flex;
+  justify-content: space-between;
+  color: var(--teks-sekunder);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.sumbu-persen i {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  font-style: normal;
+}
+
+/* Batang per unit: nama di kiri, batang di tengah, ruang untuk angka di kanan. */
+.batang-unit {
+  --lebar-nama: 280px;
+  --ruang-angka: 84px;
+}
+
+.batang-unit li {
+  display: grid;
+  grid-template-columns: var(--lebar-nama) minmax(0, 1fr) var(--ruang-angka);
+  align-items: center;
+  min-height: 52px;
+}
+
+.batang-unit li p { padding-right: 12px; }
+.batang-unit .skala { align-self: stretch; }
+.batang-unit li b { font-size: 14px; font-weight: 600; line-height: 18px; }
+
+.batang {
+  top: calc(50% - 12px);
+  left: 0;
+  height: 24px;
+  min-width: 3px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Angkanya satu kolom di kanan, jadi tidak pernah menimpa garis target. */
+.batang-nilai {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.batang-target,
+.batang-unit .sumbu-persen { margin: 0 var(--ruang-angka) 0 var(--lebar-nama); }
+
+.batang-target {
+  position: relative;
+  height: 26px;
+}
+
+.batang-target b {
+  position: absolute;
+  left: var(--target);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--teks);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  transform: translateX(-50%);
+}
+
+.batang-unit .sumbu-persen { padding-top: 6px; }
+
+/* ---------- Tabel ---------- */
+
+.tabel,
+[class*="st-key-tabel-isi-"] {
+  overflow-x: auto;
+  border: 1px solid var(--garis);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.tabel.sudut-bawah {
+  border-radius: 0 0 12px 12px;
+}
+
+.tabel thead { position: sticky; top: 0; }
+
+.tabel table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.tabel :where(th, td) {
+  border: 0;
+  vertical-align: middle;
+}
+
+.tabel thead,
+.tabel-kepala {
+  background: var(--primer);
+  color: var(--white);
+}
+
+.tabel th,
+.tabel-kepala span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 18px;
+}
+
+.tabel td,
+.sel {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.rata-kiri { text-align: left; }
+.rata-kanan { text-align: right; }
+.rata-tengah { text-align: center; }
+
+.tabel-longgar { border-color: var(--garis-lembut); }
+.tabel-longgar :is(th, td) { padding-block: 12px; }
+
+.tabel-bergaris th { padding-block: 11px; }
+.tabel-bergaris td { padding-block: 10px; }
+
+.tabel:is(.tabel-bergaris, .tabel-padat, .tabel-ringan) tbody tr {
+  border-top: 1px solid var(--garis-lembut);
+}
+
+.tabel-padat th { padding-block: 10px; letter-spacing: 0; line-height: 16px; }
+.tabel-padat td { padding-block: 10px; font-size: 13px; line-height: 16px; vertical-align: top; }
+
+.tabel-ringan thead { background: var(--primer-50); color: var(--teks-sekunder); }
+.tabel-ringan th { padding-block: 9px; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 15px; }
+.tabel-ringan td { padding-block: 10px; font-size: 13px; line-height: 18px; }
+
+.potong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.tabel .tabel-kosong,
+.tabel-kosong {
+  padding: 24px 16px;
+  color: var(--teks-sekunder);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+/* Tabel yang barisnya berisi widget Streamlit. */
+.tabel-kepala {
+  display: flex;
+  align-items: center;
+  padding-block: 11px;
+}
+
+[class*="st-key-tabel-isi-"] [class*="st-key-baris-"] {
+  position: relative;
+  padding-block: 10px;
+  border-top: 1px solid var(--garis-lembut);
+}
+
+[class*="st-key-baris-primer"] { background: var(--primer-100); }
+[class*="st-key-baris-peringatan"] { background: var(--peringatan-50); }
+
+[class*="st-key-tabel-isi-"] .stColumn { min-width: 0; }
+[class*="st-key-tabel-isi-"] [class*="st-key-sel-"] { padding-right: 12px; }
+[class*="st-key-tabel-isi-"] .stColumn:first-child [class*="st-key-sel-"] { padding-left: 16px; }
+[class*="st-key-tabel-isi-"] .stColumn:last-child [class*="st-key-sel-"] { padding-right: 16px; }
+[class*="st-key-sel-tengah"] { align-items: center; }
+[class*="st-key-sel-kanan"] { align-items: flex-end; }
+[class*="st-key-tabel-isi-"] .stCheckbox { min-height: 0; }
+
+/* Tombol tak terlihat yang menutupi baris, jadi seluruh baris bisa diklik. */
+[class*="st-key-lapis-"],
+[class*="st-key-lapis-"] .stButton,
+[class*="st-key-lapis-"] button {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100%;
+  opacity: 0;
+}
+
+.keterangan-sel {
+  margin-top: 2px !important;
+  color: var(--teks-sekunder);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.keterangan-sel.merah { color: var(--bahaya-700); }

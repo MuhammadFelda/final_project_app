@@ -8,3 +8,13 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Hasil alat pemeriksa
+.pytest_cache/
+.ruff_cache/
+
+# Rahasia dan pengaturan lokal
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml

@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from final-project-app!")
+"""Dashboard kinerja penelitian, pengabdian, publikasi, dan HKI PENS."""

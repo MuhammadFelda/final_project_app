@@ -1,0 +1,428 @@
+/* Kerangka halaman: jarak isi, menu kiri, bilah atas, dan pemilih unit. */
+
+.stApp {
+  color: var(--teks);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-testid="stHeader"] {
+  height: 0;
+  min-height: 0;
+  background: transparent;
+}
+
+.stMain .stMainBlockContainer {
+  max-width: none;
+  padding: 20px 40px 24px;
+}
+
+/* Tawaran bawaan Streamlit untuk memasang alat bantunya menutupi bilah atas. */
+[data-testid="stSkillsNudge"] {
+  display: none;
+}
+
+/* Klik di area isi memunculkan garis abu-abu bawaan Streamlit di sekeliling halaman. */
+.stMain:focus-visible::before {
+  content: none !important;
+}
+
+.stMainBlockContainer > .stVerticalBlock {
+  gap: 24px;
+}
+
+/* Jarak bawaan Streamlit dimatikan. Tiap wadah mengatur jaraknya sendiri lewat nama key. */
+:where(.stVerticalBlock) .stVerticalBlock,
+.stHorizontalBlock {
+  gap: 0;
+}
+
+.stElementContainer:has(> .stPageLink) {
+  margin: 0;
+}
+
+/* ---------- Menu kiri ---------- */
+
+.stSidebar {
+  width: 288px !important;
+  min-width: 288px;
+  max-width: 288px;
+}
+
+/* Tombol buka-tutup bawaan Streamlit hanya dipakai di layar sempit. */
+@media (min-width: 768px) {
+  .stSidebar {
+    transform: none !important;
+  }
+
+  [data-testid="stSidebarHeader"],
+  [data-testid="stSidebarResizeHandle"],
+  [data-testid="stExpandSidebarButton"] {
+    display: none;
+  }
+}
+
+[data-testid="stSidebarContent"] {
+  scrollbar-gutter: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+[data-testid="stSidebarUserContent"],
+[data-testid="stSidebarUserContent"] > div {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+[data-testid="stSidebarUserContent"] {
+  width: 100%;
+  margin: 0;
+  padding: 24px 16px;
+}
+
+[data-testid="stSidebarUserContent"] > div > .stVerticalBlock {
+  flex-grow: 1;
+  gap: 16px;
+}
+
+.merek {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  white-space: nowrap;
+}
+
+.merek .t-h3 {
+  color: var(--white);
+}
+
+.logo-pens {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--white);
+  object-fit: contain;
+}
+
+.stVerticalBlock[class*="st-key-menu-grup"] {
+  gap: 2px;
+}
+
+.menu-judul.t-label {
+  letter-spacing: 0;
+}
+
+.menu-judul,
+.st-key-menu-kaki {
+  color: var(--primer-300);
+}
+
+[data-testid="stLayoutWrapper"]:has(> .st-key-menu-kaki) {
+  margin-top: auto;
+}
+
+[class*="st-key-menu-aktif"] a,
+[class*="st-key-menu-biasa"] a {
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--primer-200);
+}
+
+[class*="st-key-menu-aktif"] a p,
+[class*="st-key-menu-biasa"] a p {
+  color: inherit;
+  font-size: 15px;
+  line-height: 24px;
+  white-space: normal;
+}
+
+[class*="st-key-menu-aktif"] a,
+[class*="st-key-menu-aktif"] a:hover {
+  background: var(--primer-terang);
+  color: var(--white);
+}
+
+[class*="st-key-menu-aktif"] a p {
+  font-weight: 600;
+}
+
+[class*="st-key-menu-biasa"] a:hover {
+  background: var(--primer-800);
+  color: var(--white);
+}
+
+/* Tombol pengatur lebar menu hanya berupa ikon. Namanya muncul seperti nama menu yang diciutkan. */
+.st-key-menu-kepala {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.st-key-lebar-menu button {
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--primer-200);
+}
+
+.st-key-lebar-menu button > div {
+  flex: none;
+  width: auto;
+}
+
+.st-key-lebar-menu button:hover {
+  background: var(--primer-800);
+  color: var(--white);
+}
+
+@media (max-width: 767.98px) {
+  .st-key-lebar-menu {
+    display: none;
+  }
+}
+
+/* Garis kuning penanda halaman aktif. */
+[class*="st-key-menu-aktif"] a::before,
+[class*="st-key-menu-biasa"] a::before {
+  content: "";
+  order: -2;
+  flex-shrink: 0;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+}
+
+[class*="st-key-menu-aktif"] a::before {
+  background: var(--aksen);
+}
+
+/* Menu yang diciutkan: hanya ikon, nama menu muncul saat kursor diam di atasnya. */
+@media (min-width: 768px) {
+  .merek {
+    align-items: flex-start;
+    white-space: normal;
+  }
+
+  .stSidebar:has(.merek-ciut) {
+    width: 76px !important;
+    min-width: 76px;
+  }
+
+  .merek-ciut .tumpuk,
+  .stSidebar:has(.merek-ciut) .st-key-menu-kaki .stHtml {
+    display: none;
+  }
+
+  .stSidebar:has(.merek-ciut) .st-key-menu-kepala {
+    flex-direction: column;
+  }
+
+  /* Judul kelompok menjadi garis pemisah. */
+  .stSidebar:has(.merek-ciut) .menu-judul {
+    height: 1px;
+    margin: 0 8px 14px;
+    overflow: hidden;
+    background: var(--primer-terang);
+    color: transparent;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a {
+    position: relative;
+    justify-content: center;
+    gap: 0;
+    padding: 11px 0;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a::before {
+    position: absolute;
+    left: 4px;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a p,
+  .st-key-lebar-menu button p {
+    position: fixed;
+    left: 84px;
+    margin-top: -16px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--teks);
+    box-shadow: var(--bayangan-tooltip);
+    color: var(--white);
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stSidebar:not(:has(.merek-ciut)) .st-key-lebar-menu button p {
+    left: 296px;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a:is(:hover, :focus-visible) p,
+  .st-key-lebar-menu button:is(:hover, :focus-visible) p {
+    opacity: 1;
+    transition: opacity 0.15s 0.4s;
+  }
+}
+
+/* ---------- Bilah atas ---------- */
+
+.st-key-bilah-atas {
+  height: 46px;
+  gap: 12px;
+}
+
+.st-key-bilah-atas > .stElementContainer:has(.stPageLink) {
+  flex: none;
+  width: auto;
+}
+
+.st-key-bilah-atas a {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+}
+
+.st-key-bilah-atas a p {
+  color: var(--teks-sekunder);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.st-key-bilah-atas a:hover p {
+  color: var(--teks);
+}
+
+.jalur {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: -4px;
+}
+
+.tanggal-data {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--garis-lembut);
+  border-radius: 12px;
+  background: var(--white);
+  white-space: nowrap;
+}
+
+.st-key-menu-pengguna button {
+  gap: 8px;
+  min-height: 0;
+  height: auto;
+  padding: 4px 14px 4px 6px;
+  border: 1px solid var(--garis-lembut);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--teks);
+}
+
+.st-key-menu-pengguna button::before {
+  content: "P3";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primer-terang);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+}
+
+.st-key-menu-pengguna button p {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.st-key-menu-pengguna button > div > div:last-child {
+  display: none;
+}
+
+.st-key-menu-pengguna button > div {
+  margin: 0;
+}
+
+[data-testid="stPopoverBody"]:has(.st-key-isi-menu-pengguna) {
+  width: 280px;
+  min-width: 0;
+  margin-top: 6px;
+  padding: 16px;
+  border: 1px solid var(--garis-lembut);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: var(--bayangan-menu);
+}
+
+.st-key-isi-menu-pengguna,
+.st-key-isi-menu-pengguna .stHtml {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.st-key-isi-menu-pengguna hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--garis-lembut);
+}
+
+.st-key-isi-menu-pengguna a {
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--garis-lembut);
+  border-radius: 8px;
+}
+
+.st-key-isi-menu-pengguna a:hover {
+  background: var(--primer-50);
+}
+
+.st-key-isi-menu-pengguna a p {
+  color: var(--teks);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.st-key-isi-menu-pengguna a::before {
+  color: var(--teks);
+  --gambar: var(--ikon-keluar);
+}
+
+/* ---------- Pemilih unit ---------- */
+
+.st-key-lingkup-unit {
+  gap: 16px;
+}
+
+.st-key-lingkup-unit .stHtml {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 12px;
+  color: var(--teks-sekunder);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}

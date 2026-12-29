@@ -1,0 +1,755 @@
+/*
+ * Penyesuaian widget Streamlit supaya sama dengan Figma.
+ * Selektornya memakai data-testid dan st-key-(nama key) dari Streamlit 1.68. Periksa lagi bila versi
+ * Streamlit dinaikkan.
+ */
+
+/* ---------- Ikon di dalam widget ---------- */
+
+[class*="-ikon-beranda-"] {
+  --gambar: var(--ikon-beranda);
+  --gambar-tebal: var(--ikon-tebal-beranda);
+}
+
+[class*="-ikon-daftar-"] {
+  --gambar: var(--ikon-daftar);
+  --gambar-tebal: var(--ikon-tebal-daftar);
+}
+
+[class*="-ikon-banding-"] {
+  --gambar: var(--ikon-banding);
+  --gambar-tebal: var(--ikon-tebal-banding);
+}
+
+.st-key-lebar-menu {
+  --gambar-tebal: var(--ikon-tebal-menu-samping);
+}
+
+[class*="-ikon-buku-"] {
+  --gambar: var(--ikon-buku);
+  --gambar-tebal: var(--ikon-tebal-buku);
+}
+
+[class*="-ikon-target-"] {
+  --gambar: var(--ikon-target);
+  --gambar-tebal: var(--ikon-tebal-target);
+}
+
+[class*="-ikon-tren-"] {
+  --gambar: var(--ikon-tren);
+  --gambar-tebal: var(--ikon-tebal-tren);
+}
+
+[class*="-ikon-lampu-"] {
+  --gambar: var(--ikon-lampu);
+  --gambar-tebal: var(--ikon-tebal-lampu);
+}
+
+[class*="-ikon-kalender-"] {
+  --gambar: var(--ikon-kalender);
+  --gambar-tebal: var(--ikon-tebal-kalender);
+}
+
+[class*="st-key-menu-aktif"] a::after,
+[class*="st-key-menu-biasa"] a::after,
+.st-key-lebar-menu button::before,
+[class*="st-key-tombol"][class*="-ikon-"] button::before,
+.st-key-isi-menu-pengguna a::before,
+.stSelectbox [role="group"]::after,
+.st-key-menu-pengguna button::after,
+[class*="st-key-cari-"] [data-testid="stTextInputRootElement"]::before,
+.stExpander summary::before {
+  content: "";
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: var(--gambar) center / contain no-repeat;
+}
+
+[class*="st-key-menu-aktif"] a::after,
+[class*="st-key-menu-biasa"] a::after,
+.st-key-lebar-menu button::before {
+  --gambar: var(--gambar-tebal);
+  order: -1;
+  width: 18px;
+  height: 18px;
+}
+
+.st-key-menu-pengguna button::after {
+  --gambar: var(--ikon-chevron-bawah);
+  width: 14px;
+  height: 14px;
+  color: var(--teks-sekunder);
+}
+
+/* ---------- Tombol ---------- */
+
+.stButton {
+  display: flex;
+}
+
+[class*="st-key-tombol"] button {
+  gap: 8px;
+  min-height: 0;
+  height: auto;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+[class*="st-key-tombol"] button p {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  display: block;
+}
+
+[class*="st-key-tombol-kecil"] button {
+  padding: 9px 16px;
+  border-radius: 8px;
+}
+
+[class*="st-key-tombol-mini"] button {
+  padding: 8px 14px;
+  border-radius: 8px;
+}
+
+[class*="st-key-tombol-kecil"] button p,
+[class*="st-key-tombol-mini"] button p {
+  font-size: 13px;
+  line-height: 16px;
+}
+
+[class*="st-key-tombol"] button[kind^="primary"] {
+  background: var(--primer);
+  color: var(--white);
+}
+
+[class*="st-key-tombol"] button[kind^="primary"]:hover {
+  background: var(--primer-terang);
+}
+
+[class*="st-key-tombol"] button[kind^="secondary"] {
+  border: 1px solid var(--primer);
+  background: var(--white);
+  color: var(--primer-terang);
+}
+
+[class*="st-key-tombol"] button[kind^="tertiary"] {
+  border: 1px solid var(--garis);
+  background: var(--white);
+  color: var(--teks);
+}
+
+[class*="st-key-tombol"] button[kind^="secondary"]:hover,
+[class*="st-key-tombol"] button[kind^="tertiary"]:hover {
+  background: var(--primer-50);
+}
+
+/* Tombol besar di ringkasan paling atas halaman indikator. */
+[class*="st-key-tombol-besar"] button[kind^="primary"],
+[class*="st-key-tombol-besar"] button[kind^="primary"]:hover {
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--aksen);
+  color: var(--primer);
+}
+
+[class*="st-key-tombol-besar"] button[kind^="tertiary"] {
+  padding: 12.5px 16.5px;
+  border-width: 1.5px;
+  border-radius: 12px;
+}
+
+[class*="st-key-tombol"] button:disabled {
+  opacity: 0.5;
+}
+
+/* ---------- Chip yang bisa ditekan ---------- */
+
+[class*="st-key-chip-"] button {
+  min-height: 0;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+}
+
+[class*="st-key-chip-"] button p {
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 16px;
+  white-space: nowrap;
+  display: block;
+}
+
+[class*="st-key-chip-primer"] button { background: var(--primer); color: var(--white); }
+[class*="st-key-chip-info"] button { background: var(--info-50); color: var(--primer-terang); }
+[class*="st-key-chip-sukses"] button { background: var(--sukses-50); color: var(--sukses-700); }
+[class*="st-key-chip-peringatan"] button { background: var(--peringatan-50); color: var(--peringatan-700); }
+[class*="st-key-chip-netral"] button { background: var(--primer-50); color: var(--teks-sekunder); }
+
+/* ---------- Tautan teks ---------- */
+
+[class*="st-key-tautan"] a {
+  margin: 0;
+  padding: 0;
+  background: none !important;
+}
+
+[class*="st-key-tautan"] a p {
+  color: var(--primer-terang);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: pre;
+}
+
+[class*="st-key-tautan-besar"] a p {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+[class*="st-key-tautan"] a:hover p {
+  text-decoration: underline;
+}
+
+/* ---------- Isian: dropdown dan teks ---------- */
+
+.stApp,
+.stDialog {
+  --isian-tinggi: 42px;
+  --isian-sudut: 6px;
+  --isian-teks: 15px;
+  --label-teks: 13px;
+  --label-tinggi: 20px;
+  --label-tebal: 400;
+  --label-jarak: 4px;
+}
+
+/* Ukuran kecil untuk kartu saringan dan formulir. */
+[class*="isian-kecil"] {
+  --isian-tinggi: 36px;
+  --isian-sudut: 8px;
+  --isian-teks: 13px;
+  --label-teks: 12px;
+  --label-tinggi: 15px;
+  --label-tebal: 600;
+  --label-jarak: 6px;
+}
+
+[data-testid="stWidgetLabel"] {
+  min-height: 0;
+  margin-bottom: var(--label-jarak);
+}
+
+[data-testid="stWidgetLabel"] p {
+  color: var(--teks-sekunder);
+  font-size: var(--label-teks);
+  font-weight: var(--label-tebal);
+  line-height: var(--label-tinggi);
+}
+
+.stSelectbox [role="group"],
+[data-testid="stTextInputRootElement"] {
+  align-items: center;
+  height: var(--isian-tinggi);
+  min-height: 0;
+  padding: 0 12px;
+  border: 1px solid var(--garis);
+  border-radius: var(--isian-sudut);
+  background: var(--white);
+}
+
+.stSelectbox input,
+[data-testid="stTextInputRootElement"] input {
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--teks);
+  font-size: var(--isian-teks);
+  text-overflow: ellipsis;
+}
+
+.stSelectbox input::placeholder,
+[data-testid="stTextInputRootElement"] input::placeholder {
+  color: var(--teks-sekunder);
+  opacity: 1;
+}
+
+/* Ikon kaca pembesar pada kolom pencarian. */
+[class*="st-key-cari-"] [data-testid="stTextInputRootElement"] {
+  gap: 8px;
+}
+
+[class*="st-key-cari-"] [data-testid="stTextInputRootElement"]::before {
+  --gambar: var(--ikon-cari-kolom);
+  color: var(--teks-sekunder);
+}
+
+.stSelectbox [role="group"] {
+  position: relative;
+  gap: 8px;
+}
+
+.stSelectbox [role="group"] button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.stSelectbox [role="group"]::after {
+  --gambar: var(--ikon-chevron-bawah);
+  color: var(--teks-sekunder);
+}
+
+[class*="isian-kecil"] .stSelectbox [role="group"]::after {
+  width: 0;
+  height: 0;
+  border: solid transparent;
+  border-width: 3px 2px 0;
+  border-top-color: currentColor;
+  background: none;
+  mask: none;
+}
+
+/* ---------- Tombol berjajar ---------- */
+
+.stButtonGroup [role="radiogroup"] {
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: fit-content;
+  margin: 0;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--primer-50);
+}
+
+.stButtonGroup [role="radio"] {
+  min-height: 0;
+  height: auto;
+  margin: 0;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--teks-sekunder);
+}
+
+.stButtonGroup [role="radio"] p {
+  color: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.stButtonGroup [role="radio"][aria-checked="true"] {
+  background: var(--white);
+  color: var(--teks);
+  box-shadow: var(--bayangan-segmen);
+}
+
+.stButtonGroup [role="radio"][aria-checked="true"] p {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+[class*="isian-kecil"] .stButtonGroup [role="radio"] {
+  padding: 6px 12px;
+}
+
+[class*="isian-kecil"] .stButtonGroup [role="radio"] p {
+  color: var(--teks);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+/* ---------- Kotak centang ---------- */
+
+.stCheckbox label {
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.stCheckbox label > div:first-of-type {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--garis);
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.stCheckbox label:has(input:checked) > div:first-of-type {
+  border-color: var(--primer);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 12px no-repeat var(--primer);
+}
+
+.stCheckbox label > div:first-of-type svg {
+  display: none;
+}
+
+.stCheckbox [data-testid="stWidgetLabel"] {
+  margin: 0;
+  padding: 0;
+}
+
+.stCheckbox p {
+  display: block;
+  color: var(--teks);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+/* ---------- Tab ---------- */
+
+.stTabs [role="tablist"] {
+  gap: 24px;
+  height: auto;
+  border-bottom: 1px solid var(--garis-lembut);
+}
+
+.stTabs [role="tablist"]::before,
+.stTabs [role="tablist"]::after {
+  display: none;
+}
+
+.stTabs [role="tab"] {
+  height: auto;
+  padding: 8px 4px 11px;
+}
+
+.stTabs [role="tab"] p {
+  color: var(--teks-sekunder);
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.stTabs [role="tab"]:hover p {
+  color: var(--teks);
+}
+
+.stTabs [role="tab"][aria-selected="true"] p {
+  color: var(--primer-terang);
+  font-weight: 600;
+}
+
+.stTabs .react-aria-SelectionIndicator {
+  right: 4px;
+  bottom: 0;
+  left: 4px;
+  width: auto;
+  height: 3px;
+  border-radius: 0;
+  background: var(--primer);
+}
+
+.stTabs [role="tabpanel"] {
+  padding: 24px 0 0;
+}
+
+.stTabs [role="tabpanel"] > .stVerticalBlock {
+  gap: 24px;
+}
+
+/* ---------- Penggeser tahun ---------- */
+
+.stSlider [data-testid="stSliderThumbValue"],
+.stSlider [data-testid="stSliderTickBar"] {
+  display: none;
+}
+
+.stSlider {
+  padding-bottom: 8px;
+}
+
+.stSlider [data-testid="stWidgetLabel"] {
+  margin-bottom: 18px;
+}
+
+.stSlider [role="group"] {
+  height: 16px;
+  padding: 0 8px;
+}
+
+.stSlider [role="group"] > div {
+  height: 16px;
+  padding: 0;
+}
+
+/* Lintasan dan kedua pegangan. */
+.stSlider [role="group"] > div > div:first-child {
+  top: 6px;
+}
+
+.stSlider [role="group"] > div > div:has(input) {
+  top: 8px !important;
+  border: 0;
+  box-shadow: 0 0 0 2px var(--white);
+}
+
+/* ---------- Bagian yang bisa dibuka ---------- */
+
+.stExpander details {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.stExpander summary {
+  gap: 12px;
+  min-height: 0;
+  padding: 14px 20px;
+  border: 1px solid var(--garis-lembut);
+  border-radius: 10px;
+  background: var(--white);
+}
+
+.stExpander summary:hover {
+  background: var(--primer-50);
+}
+
+.stExpander details[open] > summary {
+  border-radius: 10px 10px 0 0;
+}
+
+.stExpander summary::before {
+  --gambar: var(--ikon-chevron-kanan);
+  width: 20px;
+  height: 20px;
+  color: var(--primer-terang);
+}
+
+.stExpander details[open] > summary::before {
+  --gambar: var(--ikon-chevron-bawah);
+}
+
+.stExpander summary > span {
+  flex-grow: 1;
+}
+
+.stExpander summary > span > span:has([data-testid="stIconMaterial"]) {
+  display: none;
+}
+
+.stExpander summary [data-testid="stMarkdownContainer"] {
+  width: 100%;
+}
+
+.stExpander summary p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--primer-terang);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.stExpander summary p span {
+  color: var(--teks-sekunder) !important;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.stExpander [data-testid="stExpanderDetails"] {
+  padding: 0;
+}
+
+/* Ukuran ringkas: tanda panah "›" dan isi terpisah dari kepala. */
+[class*="st-key-expander-ringkas"] summary {
+  gap: 10px;
+  padding: 12px 16px;
+  border-color: var(--garis);
+  border-radius: 12px !important;
+}
+
+[class*="st-key-expander-ringkas"] summary::before {
+  content: "›" !important;
+  width: auto;
+  height: auto;
+  background: none !important;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  mask: none !important;
+}
+
+[class*="st-key-expander-ringkas"] details[open] > summary::before {
+  rotate: 90deg;
+}
+
+[class*="st-key-expander-ringkas"] summary p {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+[class*="st-key-expander-ringkas"] summary p span {
+  font-size: 12px;
+  line-height: 15px;
+}
+
+[class*="st-key-expander-ringkas"] [data-testid="stExpanderDetails"] {
+  padding-top: 24px;
+}
+
+/* ---------- Area unggah ---------- */
+
+[class*="st-key-area-unggah-"] {
+  position: relative;
+  border-radius: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect x='.5' y='.5' rx='12' fill='none' stroke='%23cbd5e1' stroke-dasharray='6 4' style='width:calc(100%25 - 1px);height:calc(100%25 - 1px)'/%3E%3C/svg%3E");
+}
+
+[class*="st-key-area-unggah-"]:hover { background-color: var(--primer-50); }
+
+.isi-unggah {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 158px;
+  text-align: center;
+}
+
+/* Widget asli Streamlit dibuat tembus pandang dan menutupi seluruh area. */
+[class*="st-key-file-"],
+[class*="st-key-file-"] [data-testid="stFileUploaderDropzone"],
+[class*="st-key-file-"] [data-testid="stFileUploaderDropzone"] button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+
+[class*="st-key-file-"] {
+  z-index: 1;
+  opacity: 0;
+}
+
+/* ---------- Menu pilihan (daftar yang muncul dari kotak pilihan) ---------- */
+
+[data-testid="stSelectboxVirtualDropdown"] {
+  overflow: hidden;
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: var(--bayangan-menu);
+}
+
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {
+  padding: 0;
+}
+
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] > div {
+  height: 100%;
+  padding: 0 14px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--teks);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover > div,
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] > div {
+  background: var(--primer-50);
+}
+
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] > div {
+  background: var(--primer-100);
+  color: var(--primer-terang);
+  font-weight: 600;
+}
+
+/* ---------- Jendela dialog ---------- */
+
+.stDialog {
+  align-items: center;
+  background: rgb(30 41 59 / 0.4);
+}
+
+.stDialog > div {
+  margin: auto;
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--bayangan-modal);
+}
+
+.stDialog [role="dialog"] > h2 {
+  padding: 24px 28px 0;
+}
+
+.stDialog [role="dialog"] > h2 p {
+  color: var(--teks);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+/* Di Figma tidak ada tanda silang. Dialog ditutup dengan Batal, Esc, atau klik di luar. */
+.stDialog [role="dialog"] > button {
+  display: none;
+}
+
+.stDialog [role="dialog"] > h2 + div {
+  padding: 16px 28px 24px;
+}
+
+.stDialog .stSelectbox [role="group"]::after {
+  display: none;
+}
+
+/* ---------- Pesan singkat ---------- */
+
+.stToastContainer {
+  inset: auto 40px 40px auto !important;
+  width: auto;
+  height: auto;
+}
+
+.stToast {
+  gap: 12px;
+  align-items: center;
+  width: auto;
+  min-height: 0;
+  padding: 14px 20px 14px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--teks);
+  box-shadow: var(--bayangan-toast);
+}
+
+.stToast::before {
+  content: "";
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 14px no-repeat var(--sukses);
+}
+
+.stToast p {
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.stToast > button {
+  display: none;
+}
