@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 
+from final_project_app.domain.capaian import Capaian
 from final_project_app.domain.indikator import Sumber
+from final_project_app.domain.kegiatan import DataKegiatan
 
 
 @dataclass(frozen=True)
@@ -24,23 +26,15 @@ class Tahap:
 class TrenTahunan:
     """Jumlah per tahun."""
 
-    kegiatan: dict[int, int]
+    penelitian: dict[int, int]
+    pengabdian: dict[int, int]
     publikasi: dict[int, int]
     hki: dict[int, int]
 
 
 @dataclass(frozen=True)
-class StatusIndikator:
-    kode: str
-    nama: str
-    tercapai: bool
-    keterangan: str
-    """Teks di dalam label status, misalnya "47,1% · target 40%"."""
-
-
-@dataclass(frozen=True)
 class DataBeranda:
-    jumlah_kegiatan: int
+    kegiatan: DataKegiatan
     jumlah_publikasi: int
     jumlah_hki: int
     jumlah_indikator: int
@@ -48,5 +42,5 @@ class DataBeranda:
     """Banyaknya indikator yang diproyeksikan tercapai, per sumber data."""
     tahap: list[Tahap]
     tren: TrenTahunan
-    publikasi_hki: list[StatusIndikator]
-    penelitian_pengabdian: list[StatusIndikator]
+    capaian: dict[Sumber, list[Capaian]]
+    """Capaian tiap sumber data, urut nomor RIPI."""

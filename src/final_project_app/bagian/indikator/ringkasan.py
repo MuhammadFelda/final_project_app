@@ -7,18 +7,18 @@ from markupsafe import Markup
 
 from final_project_app import rute
 from final_project_app.bagian.indikator.gambar import cincin_capaian, mini_tren
-from final_project_app.bagian.indikator.pilihan import KUNCI_INDIKATOR
-from final_project_app.domain.capaian import Capaian, paling_jauh_dari_target, teks_selisih
+from final_project_app.bagian.indikator.pilihan import KUNCI_INDIKATOR, SEMUA_SUMBER
+from final_project_app.domain.capaian import Capaian, Status, paling_jauh_dari_target, teks_selisih
 from final_project_app.domain.data_dasar import DataDasar
 from final_project_app.domain.indikator import Sumber
 from final_project_app.domain.kpi import Kpi
 from final_project_app.domain.unit import Unit
 from final_project_app.kerangka.unit import parameter_unit
 from final_project_app.komponen.html import gabung, tampil
-from final_project_app.komponen.pesan import UNDUH_PDF
 from final_project_app.komponen.tabel import Kolom, tabel
-from final_project_app.komponen.tombol import tombol, tombol_unduh
+from final_project_app.komponen.tombol import tombol
 from final_project_app.komponen.umum import lencana_status, tanda
+from final_project_app.publikasi_hki.data import ambil_periode
 from final_project_app.util.format import (
     format_angka,
     format_desimal,
@@ -39,16 +39,17 @@ def _kode_tercapai(capaian: Sequence[Capaian]) -> list[str]:
     return [item.indikator.kode for item in capaian if item.tercapai]
 
 
-# ---------- Ringkasan paling atas ----------
-
-
 def ringkasan_capaian(
-    unit: Unit, capaian: Sequence[Capaian], lihat_perhatian: Callable[[], None]
+    unit: Unit,
+    capaian: Sequence[Capaian],
+    lihat_perhatian: Callable[[], None],
+    *,
+    sumber: str = SEMUA_SUMBER,
 ) -> None:
-    """`capaian` hanya berisi indikator yang sudah punya angka untuk unit ini."""
+    """Ringkasan capaian untuk indikator pada sumber data yang sedang dipilih."""
     tercapai = len(_kode_tercapai(capaian))
-    sisa = len(capaian) - tercapai
-    kelompok = "indikator RIPI" if unit.jenjang == "institusi" else "indikator Publikasi & HKI"
+    perlu_perhatian = sum(1 for item in capaian if item.status == Status.TIDAK_TERCAPAI)
+    kelompok = "indikator RIPI" if sumber == SEMUA_SUMBER else f"indikator {sumber}"
 
     with st.container(
         key="kartu-bayangan-hero", horizontal=True, vertical_alignment="center", wrap=False
@@ -63,16 +64,12 @@ def ringkasan_capaian(
                     _label_unit(unit), tercapai, len(capaian), kelompok, _kalimat(unit, capaian)
                 )
             )
-            with st.container(key="aksi-hero", horizontal=True):
-                if sisa:
-                    tombol(
-                        f"Lihat {sisa} indikator yang perlu perhatian",
-                        "perhatian",
-                        ukuran="besar",
-                        on_click=lihat_perhatian,
-                    )
-                tombol_unduh(
-                    "Unduh laporan PDF", "laporan", UNDUH_PDF, varian="netral", ukuran="besar"
+            if perlu_perhatian:
+                tombol(
+                    f"Lihat {perlu_perhatian} indikator yang perlu perhatian",
+                    "perhatian",
+                    ukuran="besar",
+                    on_click=lihat_perhatian,
                 )
         tampil(cincin_capaian(tercapai, len(capaian)), lebar="content")
 
@@ -87,53 +84,73 @@ def _label_unit(unit: Unit) -> str:
 
 def _kalimat(unit: Unit, capaian: Sequence[Capaian]) -> str:
     tercapai = _kode_tercapai(capaian)
-    sisa = len(capaian) - len(tercapai)
-    if not sisa:
+    perlu_perhatian = sum(1 for item in capaian if item.status == Status.TIDAK_TERCAPAI)
+    menunggu = sum(1 for item in capaian if not item.tersedia)
+    terjauh = paling_jauh_dari_target(capaian)
+    if terjauh is None:
+        return "Data proyeksi untuk indikator pada sumber ini belum tersedia."
+    if not perlu_perhatian:
+        if menunggu:
+            return (
+                f"{gabung_daftar(tercapai)} diproyeksikan di atas target pada 2029; "
+                f"{sebut_bilangan(menunggu)} indikator lain masih menunggu data."
+            )
         return "Semua indikator diproyeksikan di atas target pada 2029."
 
-    terjauh = paling_jauh_dari_target(capaian)
     kode, target = terjauh.indikator.kode, terjauh.indikator.target
-    jumlah = sebut_bilangan(sisa).capitalize()
+    jumlah = sebut_bilangan(perlu_perhatian).capitalize()
     pembuka = gabung_daftar(tercapai) if tercapai else "Belum ada indikator yang"
+    tambahan_menunggu = (
+        f" {sebut_bilangan(menunggu).capitalize()} indikator lain masih menunggu data."
+        if menunggu
+        else ""
+    )
     if unit.jenjang == "institusi":
         return (
             f"{pembuka} diproyeksikan di atas target pada 2029. {jumlah} indikator perlu "
             f"perhatian; yang paling jauh adalah {kode} "
             f"(proyeksi {format_persen_ringkas(terjauh.proyeksi, 1)}, target {target}%)."
+            f"{tambahan_menunggu}"
         )
     return (
         f"{pembuka.replace(', dan', ' dan')} sudah di atas target. {jumlah} indikator lain perlu "
         f"dorongan; yang paling jauh {kode} ({format_persen(terjauh.ketercapaian, 1)} dari target)."
+        f"{tambahan_menunggu}"
     )
 
 
-# ---------- Kotak angka ----------
-
-
-def susun_kpi(unit: Unit, capaian: Sequence[Capaian], data: DataDasar) -> list[Kpi]:
+def susun_kpi(
+    unit: Unit, capaian: Sequence[Capaian], data: DataDasar, *, sumber: str = SEMUA_SUMBER
+) -> list[Kpi]:
     institusi = unit.jenjang == "institusi"
     tercapai = _kode_tercapai(capaian)
     terjauh = paling_jauh_dari_target(capaian)
-    target = terjauh.indikator.target
-    return [
-        Kpi(
-            "target",
-            "Indikator tercapai 2029" if institusi else "Publikasi & HKI tercapai 2029",
-            f"{len(tercapai)} dari {len(capaian)}",
-            ", ".join(tercapai) if institusi else gabung_daftar(tercapai).replace(", dan", " dan"),
-        ),
-        Kpi(
-            "peringatan",
-            "Paling jauh dari target",
-            f"{terjauh.indikator.kode} · {format_persen(terjauh.proyeksi)}",
+    label_tercapai = (
+        "Indikator tercapai 2029" if sumber == SEMUA_SUMBER else f"{sumber} tercapai 2029"
+    )
+    if tercapai:
+        catatan_tercapai = (
+            ", ".join(tercapai) if institusi else gabung_daftar(tercapai).replace(", dan", " dan")
+        )
+    else:
+        catatan_tercapai = "Belum ada data" if terjauh is None else "Belum ada"
+    if terjauh is None:
+        nilai_terjauh, catatan_terjauh = "—", "Data belum tersedia"
+    else:
+        target = terjauh.indikator.target
+        nilai_terjauh = f"{terjauh.indikator.kode} · {format_persen(terjauh.proyeksi)}"
+        catatan_terjauh = (
             f"kurang {format_desimal(-terjauh.selisih, 1)} poin dari target {target}%"
             if institusi
-            else f"{format_persen(terjauh.ketercapaian, 1)} dari target {target}%",
-        ),
+            else f"{format_persen(terjauh.ketercapaian, 1)} dari target {target}%"
+        )
+    return [
+        Kpi("target", label_tercapai, f"{len(tercapai)} dari {len(capaian)}", catatan_tercapai),
+        Kpi("peringatan", "Paling jauh dari target", nilai_terjauh, catatan_terjauh),
         Kpi(
             "dosen",
-            "Dosen aktif 2025",
-            format_angka(unit.dosen_aktif_2025),
+            f"Dosen aktif {ambil_periode().akhir}",
+            format_angka(data.dosen_aktif),
             _catatan_dosen(unit, data),
         ),
         Kpi(
@@ -151,9 +168,6 @@ def _catatan_dosen(unit: Unit, data: DataDasar) -> str:
     if unit.jenjang == "departemen":
         return f"{_angka(data.dosen_tercatat)} tercatat · {data.jumlah_prodi} program studi"
     return unit.nama
-
-
-# ---------- Kartu tiap indikator ----------
 
 
 def petak_indikator(daftar: Sequence[Capaian]) -> None:
@@ -199,13 +213,9 @@ def _kartu_indikator(capaian: Capaian) -> None:
         )
 
 
-# ---------- Tabel dan data dasar ----------
-
-
-def _nilai_2025(capaian: Capaian) -> str:
-    if not capaian.tersedia:
-        return "—"
-    return next(format_persen(t.nilai) for t in capaian.deret.historis if t.tahun == 2025)
+def _nilai_pada(capaian: Capaian, tahun: int) -> str:
+    historis = capaian.deret.historis if capaian.tersedia else ()
+    return next((format_persen(t.nilai) for t in historis if t.tahun == tahun), "—")
 
 
 def _ketercapaian(capaian: Capaian) -> Markup | str:
@@ -218,22 +228,23 @@ def _ketercapaian(capaian: Capaian) -> Markup | str:
     )
 
 
-KOLOM_RINGKASAN = [
-    Kolom("Kode", 90, lambda c: c.indikator.kode),
-    Kolom("Indikator", 518, lambda c: c.indikator.nama),
-    Kolom("Nilai 2025", 140, _nilai_2025, rata="kanan"),
-    Kolom(
-        "Proyeksi 2029",
-        140,
-        lambda c: format_persen(c.proyeksi) if c.tersedia else "—",
-        rata="kanan",
-    ),
-    Kolom("Ketercapaian", 150, _ketercapaian, rata="kanan"),
-]
+def _kolom_ringkasan(tahun: int) -> list[Kolom]:
+    return [
+        Kolom("Kode", 90, lambda c: c.indikator.kode),
+        Kolom("Indikator", 518, lambda c: c.indikator.nama),
+        Kolom(f"Nilai {tahun}", 140, lambda c: _nilai_pada(c, tahun), rata="kanan"),
+        Kolom(
+            "Proyeksi 2029",
+            140,
+            lambda c: format_persen(c.proyeksi) if c.tersedia else "—",
+            rata="kanan",
+        ),
+        Kolom("Ketercapaian", 150, _ketercapaian, rata="kanan"),
+    ]
 
 
 def tabel_ringkasan(capaian: Sequence[Capaian]) -> None:
-    tampil(tabel(KOLOM_RINGKASAN, capaian))
+    tampil(tabel(_kolom_ringkasan(ambil_periode().akhir), capaian))
 
 
 def bar_data_dasar(data: DataDasar) -> None:

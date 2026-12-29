@@ -86,9 +86,6 @@ def _kartu_aturan(data: DataSkema) -> Markup:
     ).format(chip("Tetap 6 indikator"), tabel(KOLOM_ATURAN, data.aturan, "bergaris"))
 
 
-# ---------- Penanda tiap skema ----------
-
-
 def _penanda_skema(skema: Skema) -> set[Penanda]:
     """Penanda yang dicentang staf. Disimpan terpisah supaya tidak hilang saat baris disaring."""
     return st.session_state.setdefault(KUNCI_PENANDA, {}).setdefault(skema.nama, set())

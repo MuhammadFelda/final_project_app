@@ -8,14 +8,12 @@ from markupsafe import Markup
 from final_project_app.domain.capaian import CapaianUnit
 from final_project_app.domain.indikator import Indikator
 from final_project_app.domain.unit import Unit
-from final_project_app.grafik.departemen import grafik_departemen
 from final_project_app.komponen.html import tampil, teks
+from final_project_app.komponen.skala import batang_unit, legenda_status
 from final_project_app.komponen.tabel import Kolom, tabel
-from final_project_app.komponen.umum import callout, daftar_bar, legenda, lencana_status, tanda
+from final_project_app.komponen.umum import callout, lencana_status
+from final_project_app.publikasi_hki.data import ambil_periode
 from final_project_app.util.format import format_angka, format_persen
-
-LEBAR_BAR = 638 / 910
-"""Panjang bar 100% di Figma adalah 638 dari 910 px lintasan."""
 
 
 def hasil_perbandingan(
@@ -35,25 +33,17 @@ def hasil_perbandingan(
                 tingkat,
                 indikator.kode,
                 akhiran,
-                legenda(
-                    [
-                        ("Proyeksi 2029", "grafik-biru"),
-                        (f"Target {indikator.target}%", "grafik-abu"),
-                    ]
-                ),
+                legenda_status(),
             )
         )
-        if departemen:
-            _bar_prodi(perbandingan, indikator.target)
-        else:
-            grafik_departemen(perbandingan, indikator.target)
+        tampil(batang_unit(perbandingan, indikator.target))
     tampil(teks(f"Rincian per {tingkat}", "t-h2", "h2"))
-    tampil(tabel(_kolom("Program studi" if departemen else "Departemen"), perbandingan))
+    kolom = _kolom("Program studi" if departemen else "Departemen", ambil_periode().akhir)
+    tampil(tabel(kolom, perbandingan))
     tampil(
         teks(
             "AR9 (research group) hanya dihitung di tingkat institusi, sehingga tidak dibandingkan "
-            "antar unit. Unit dengan dosen sedikit punya rentang keyakinan lebar; baca bersama "
-            "tabel.",
+            "antar unit. Unit dengan sedikit dosen punya rentang keyakinan lebar.",
             "t-kecil redup",
         )
     )
@@ -73,8 +63,8 @@ def _kesimpulan(
         return callout(
             f"{len(tercapai)} dari {len(perbandingan)} prodi {departemen.kode} diproyeksikan "
             f"mencapai target {kode}",
-            f"{jarak} Prodi dengan sedikit dosen punya rentang keyakinan lebar; "
-            "baca bersama tabel.",
+            f"{jarak} Angka prodi dengan sedikit dosen mudah berubah, jadi baca bersama jumlah "
+            "dosen aktifnya.",
         )
     if len(tercapai) == 1:
         judul = f"Hanya {tercapai[0].unit.nama} yang diproyeksikan mencapai target {kode}"
@@ -83,29 +73,7 @@ def _kesimpulan(
             f"{len(tercapai)} dari {len(perbandingan)} departemen diproyeksikan mencapai target "
             f"{kode}"
         )
-    return callout(judul, f"{jarak} Program studinya ada di bagian Tingkat program studi di bawah.")
-
-
-def _bar_prodi(perbandingan: Sequence[CapaianUnit], target: float) -> None:
-    def nilai(baris: CapaianUnit) -> Markup | str:
-        teks_nilai = format_persen(baris.capaian.proyeksi)
-        if not baris.capaian.tercapai:
-            return teks_nilai
-        return Markup('<span class="hijau">{}{}</span>').format(tanda(True), teks_nilai)
-
-    tampil(
-        daftar_bar(
-            [(b.unit.nama, b.capaian.proyeksi / 100, nilai(b)) for b in perbandingan],
-            LEBAR_BAR,
-            target / 100,
-        )
-    )
-    tampil(
-        Markup(
-            '<p class="t-12 redup">Garis tegak = target {}%. Tanda {} hijau = diproyeksikan '
-            "tercapai.</p>"
-        ).format(target, tanda(True))
-    )
+    return callout(judul, jarak)
 
 
 def _ketercapaian(baris: CapaianUnit) -> Markup:
@@ -115,14 +83,12 @@ def _ketercapaian(baris: CapaianUnit) -> Markup:
     )
 
 
-def _kolom(judul_unit: str) -> list[Kolom]:
+def _kolom(judul_unit: str, tahun: int) -> list[Kolom]:
     return [
         Kolom(judul_unit, 328, lambda b: b.unit.nama),
+        Kolom(f"Dosen aktif {tahun}", 140, lambda b: format_angka(b.dosen_aktif), rata="kanan"),
         Kolom(
-            "Dosen aktif 2025", 140, lambda b: format_angka(b.unit.dosen_aktif_2025), rata="kanan"
-        ),
-        Kolom(
-            "Nilai 2025",
+            f"Nilai {tahun}",
             120,
             lambda b: format_persen(b.capaian.deret.historis[-1].nilai),
             rata="kanan",

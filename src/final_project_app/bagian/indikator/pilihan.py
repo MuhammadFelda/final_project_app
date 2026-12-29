@@ -1,5 +1,7 @@
 """Pilihan indikator dan sumber data yang dipakai ketiga halaman indikator."""
 
+from collections.abc import Callable, Sequence
+
 import streamlit as st
 
 from final_project_app.domain.indikator import (
@@ -13,6 +15,7 @@ from final_project_app.komponen.html import tampil, teks
 from final_project_app.komponen.pilihan import pilihan_di_alamat, segmen, ubah_alamat
 
 KUNCI_INDIKATOR = "indikator"
+KUNCI_SUMBER = "sumber"
 SEMUA_SUMBER = "Semua"
 
 INDIKATOR_AWAL = {Sumber.PUBLIKASI_HKI: "LBE4", Sumber.PENELITIAN_PENGABDIAN: "AR5"}
@@ -51,10 +54,28 @@ def pilih_sumber_indikator(indikator: Indikator) -> None:
         ubah_alamat(KUNCI_INDIKATOR, INDIKATOR_AWAL[st.session_state[kunci]])
 
     st.session_state[kunci] = indikator.sumber
-    pilih_sumber("Sumber indikator", list(Sumber), kunci, on_change=ganti)
+    _pilih_sumber("Sumber indikator", list(Sumber), kunci, on_change=ganti)
 
 
-def pilih_sumber(label: str, opsi: list[str], kunci: str, **pilihan) -> str:
+def sumber_terpilih(opsi: Sequence[str]) -> str:
+    """Sumber data yang sedang aktif di alamat halaman, atau opsi pertama sebagai bawaan."""
+    sumber = st.query_params.get(KUNCI_SUMBER)
+    return sumber if sumber in opsi else opsi[0]
+
+
+def pilih_sumber(opsi: Sequence[str], saat_berganti: Callable[[], None]) -> str:
+    """Pilihan sumber data yang disimpan di alamat halaman. Isi pertama `opsi` jadi bawaannya."""
+    kunci = "saring-sumber"
+
+    def ganti() -> None:
+        ubah_alamat(KUNCI_SUMBER, st.session_state[kunci], opsi[0])
+        saat_berganti()
+
+    st.session_state[kunci] = sumber_terpilih(opsi)
+    return _pilih_sumber("Sumber data", opsi, kunci, on_change=ganti)
+
+
+def _pilih_sumber(label: str, opsi: list[str], kunci: str, **pilihan) -> str:
     with st.container(key=f"baris-{kunci}", horizontal=True, vertical_alignment="center"):
         terpilih = segmen(label, opsi, kunci, format_func=_label_sumber, **pilihan)
         tampil(teks(KETERANGAN[terpilih], "t-kecil redup"), lebar="content")

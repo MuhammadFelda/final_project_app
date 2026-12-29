@@ -1,0 +1,11 @@
+urutan,data,aturan,sebelum,sesudah
+1,Publikasi,Dedup Judul & Lintas Sumber per Tahun,8098,3835
+2,Publikasi,Dedup Lintas Tahun & Pengayaan Co-Author (Judul >= 5 Kata),3835,3787
+3,Publikasi,Dedup Pengenal Resmi ID,3787,3787
+4,Publikasi,Filter Paten/HKI & Noise Non-Artikel (GS/Front-Matter),3787,3751
+5,Publikasi,Data kembar hasil cek manual,3751,3644
+6,HKI,"Integrasi SINTA + Sentra HKI PENS + PDKI & Dedup Ketat (Judul, Kategori, No Permohonan)",2456,1026
+7,HKI,Data kembar hasil cek manual,1026,1012
+8,Penelitian,Dedup Judul & Tahun (Termasuk SK Mandiri 2025),2182,2159
+9,Penelitian,Data kembar hasil cek manual,2159,2087
+10,Penelitian,Kegiatan pengabdian dikeluarkan,2087,2084

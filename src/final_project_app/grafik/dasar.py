@@ -1,6 +1,7 @@
 """Dasar semua grafik Plotly: ukuran, warna, sumbu, dan tooltip sesuai Figma."""
 
 from collections.abc import Iterable, Sequence
+from itertools import count
 
 import plotly.graph_objects as go
 import streamlit as st
@@ -9,6 +10,8 @@ from final_project_app.util.kurva import Titik, titik_kurva
 from final_project_app.warna import GARIS, GARIS_LEMBUT, PUTIH, TEKS, TEKS_SEKUNDER
 
 FONT = "Plus Jakarta Sans, sans-serif"
+JUMLAH_LANGKAH = 4
+"""Banyaknya jarak antara garis bantu mendatar."""
 
 
 def transparan(warna: str, kepekatan: float) -> str:
@@ -106,6 +109,21 @@ def garis_halus(
         line={"color": warna, "width": 2.5, "dash": pola, "simplify": False},
         hoverinfo="skip",
     )
+
+
+simpan_figur = st.cache_resource(show_spinner=False, max_entries=200)
+"""Penyimpan figur. Menyusun figur Plotly lambat, padahal hasilnya sama untuk data yang sama."""
+
+
+def titik_sumbu(tertinggi: float) -> range:
+    """Letak garis bantu mendatar dari nol sampai sedikit di atas nilai tertinggi."""
+    langkah = next(
+        dasar * 10**pangkat
+        for pangkat in count()
+        for dasar in (5, 10, 20, 25)
+        if dasar * 10**pangkat * JUMLAH_LANGKAH >= tertinggi
+    )
+    return range(0, langkah * JUMLAH_LANGKAH + 1, langkah)
 
 
 def tampilkan(figur: go.Figure, nama: str) -> None:

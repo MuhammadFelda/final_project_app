@@ -1,11 +1,17 @@
-"""Halaman Kegiatan Penelitian & Pengabdian."""
+"""Halaman Kegiatan Penelitian & Pengabdian dengan tiga tab, setara dengan Publikasi & HKI."""
 
 from collections.abc import Sequence
 
 import streamlit as st
-from markupsafe import Markup
 
 from final_project_app.bagian.kegiatan import formulir_kegiatan, kegiatan_tambahan
+from final_project_app.bagian.kegiatan_luaran import (
+    cari_teks,
+    kartu_daftar,
+    kartu_per_tahun,
+    kartu_saringan,
+    pilih_rentang_tahun,
+)
 from final_project_app.data.kegiatan import ambil_kegiatan
 from final_project_app.domain.kegiatan import (
     PENELITIAN,
@@ -15,145 +21,210 @@ from final_project_app.domain.kegiatan import (
     Kegiatan,
     saring_kegiatan,
 )
-from final_project_app.kerangka.unit import lingkup_unit
-from final_project_app.komponen.html import gabung, tampil, teks
-from final_project_app.komponen.pesan import UNDUH_EXCEL, UNDUH_PDF
-from final_project_app.komponen.pilihan import expander
-from final_project_app.komponen.tabel import Kolom, tabel
-from final_project_app.komponen.tombol import tombol, tombol_unduh
+from final_project_app.domain.kpi import Kpi
+from final_project_app.domain.unit import Unit
+from final_project_app.grafik.per_tahun import Seri
+from final_project_app.kerangka.unit import lingkup_unit, unit_terpilih
+from final_project_app.komponen.pilihan import tab_halaman
+from final_project_app.komponen.tabel import Kolom, teks_potong
+from final_project_app.komponen.tombol import tombol
 from final_project_app.komponen.umum import baris_kpi, kepala_halaman
-from final_project_app.util.format import format_angka
+from final_project_app.util.format import format_angka, format_persen
+from final_project_app.warna import BIRU, BIRU_MUDA
 
 SEMUA_JENIS = "Semua"
-WARNA_JENIS = {PENELITIAN: "teks-penelitian", PENGABDIAN: "amber"}
-
-
-def _teks_potong(isi: str) -> Markup:
-    """Teks yang dipotong bila terlalu panjang. Teks lengkap muncul saat disorot."""
-    return Markup('<span title="{0}">{0}</span>').format(isi)
-
-
 KOLOM = [
     Kolom("Tahun", 48, lambda k: k.tahun),
-    Kolom("Judul", 242, lambda k: _teks_potong(k.judul), kelas="potong sedang"),
-    Kolom("Jenis", 86, lambda k: teks(k.jenis, f"semi {WARNA_JENIS[k.jenis]}", "span")),
-    Kolom("Skema", 200, lambda k: _teks_potong(k.skema), kelas="potong"),
-    Kolom("Ketua", 170, lambda k: k.ketua, kelas="potong"),
-    Kolom("Prodi ketua", 190, lambda k: _teks_potong(k.prodi_ketua or "—"), kelas="potong"),
+    Kolom("Judul", 290, lambda k: teks_potong(k.judul), kelas="sedang"),
+    Kolom("Jenis", 86, lambda k: k.jenis),
+    Kolom("Skema", 180, lambda k: teks_potong(k.skema)),
+    Kolom("Ketua", 140, lambda k: teks_potong(k.ketua)),
+    Kolom("Prodi ketua", 160, lambda k: teks_potong(k.prodi_ketua or "—")),
 ]
 
 
-def tren_dan_skema(data: DataKegiatan) -> None:
-    tahun_terakhir = data.per_tahun[-1][0]
-    per_tahun = gabung(
-        Markup(
-            '<p class="rincian redup"><span>{}</span><span>{} penelitian</span>'
-            "<span>{} pengabdian{}</span></p>"
-        ).format(
-            tahun,
-            penelitian,
-            pengabdian,
-            " · bisa belum lengkap" if tahun == tahun_terakhir else "",
+def susun_kpi(data: DataKegiatan, jenis: str | None = None) -> list[Kpi]:
+    def porsi(jumlah: int) -> str:
+        return (
+            f"{format_persen(jumlah / data.total * 100, 1)} dari kegiatan"
+            if data.total
+            else "Belum ada data"
         )
-        for tahun, penelitian, pengabdian in data.per_tahun
-    )
-    per_skema = gabung(
-        Markup(
-            '<p class="rincian"><span class="redup">{}</span><b class="sedang">{}</b></p>'
-        ).format(jumlah, skema)
-        for skema, jumlah in data.skema_terbanyak
-    )
-    tampil(
-        Markup(
-            '<div class="kotak-rincian"><h3 class="t-13 tebal">Kegiatan per tahun (penelitian / '
-            'pengabdian)</h3>{}<h3 class="t-13 tebal">Skema terbanyak</h3>{}</div>'
-        ).format(per_tahun, per_skema)
-    )
+
+    if jenis == PENELITIAN:
+        return [
+            Kpi("cari", "Total penelitian", format_angka(data.penelitian), data.periode.historis),
+            Kpi(
+                "kalender", "Porsi dari kegiatan", porsi(data.penelitian), "Penelitian & Pengabdian"
+            ),
+            Kpi("modul", "Total skema", format_angka(data.jumlah_skema), "Skema bertanda"),
+            Kpi(
+                "dosen",
+                "Dosen sebagai ketua",
+                format_angka(data.dosen_ketua),
+                f"{format_persen(data.persen_tertaut, 0)} nama ketua tertaut",
+            ),
+        ]
+    if jenis == PENGABDIAN:
+        return [
+            Kpi("modul", "Total pengabdian", format_angka(data.pengabdian), data.periode.historis),
+            Kpi(
+                "kalender", "Porsi dari kegiatan", porsi(data.pengabdian), "Penelitian & Pengabdian"
+            ),
+            Kpi("cari", "Total skema", format_angka(data.jumlah_skema), "Skema bertanda"),
+            Kpi(
+                "dosen",
+                "Dosen sebagai ketua",
+                format_angka(data.dosen_ketua),
+                f"{format_persen(data.persen_tertaut, 0)} nama ketua tertaut",
+            ),
+        ]
+    return [
+        Kpi("kalender", "Total kegiatan", format_angka(data.total), data.periode.historis),
+        Kpi("cari", "Penelitian", format_angka(data.penelitian), porsi(data.penelitian)),
+        Kpi("modul", "Pengabdian", format_angka(data.pengabdian), porsi(data.pengabdian)),
+        Kpi(
+            "dosen",
+            "Dosen sebagai ketua",
+            format_angka(data.dosen_ketua),
+            f"{format_persen(data.persen_tertaut, 0)} nama ketua tertaut",
+        ),
+    ]
 
 
-def kartu_saringan(data: DataKegiatan, daftar: Sequence[Kegiatan]) -> tuple[list[Kegiatan], int]:
-    """Menampilkan saringan. Mengembalikan kegiatan yang cocok dan jumlah seluruhnya."""
-    skema = list(dict.fromkeys(kegiatan.skema for kegiatan in data.daftar))
-    with st.container(key="kartu-isian-kecil-saringan"):
-        with st.container(key="saringan-kegiatan", horizontal=True, vertical_alignment="bottom"):
-            kata_kunci = st.text_input(
-                "Cari judul atau ketua",
-                key="panah-cari-kegiatan",
-                placeholder="Cari judul, ketua, mitra…",
-                live=True,
-            )
-            jenis = st.segmented_control(
-                "Jenis", [SEMUA_JENIS, PENELITIAN, PENGABDIAN], default=SEMUA_JENIS, required=True
-            )
-            tahun = st.selectbox(
-                "Tahun",
-                [None, *range(2026, 2020, -1)],
-                format_func=lambda nilai: str(nilai) if nilai else "2021 – 2026",
-                width=170,
-                filter_mode=None,
-            )
+def catatan_tren(data: DataKegiatan) -> str:
+    if not data.per_tahun:
+        return f"Periode historis {data.periode.historis}. Data kegiatan belum tercatat."
+    skema = ", ".join(f"{nama} ({jumlah})" for nama, jumlah in data.skema_terbanyak)
+    return f"Periode {data.periode.historis}. Skema terbanyak: {skema}."
+
+
+def saringan_kegiatan(
+    data: DataKegiatan, daftar: Sequence[Kegiatan], *, jenis_tetap: str | None = None
+) -> FilterKegiatan:
+    periode = data.periode
+    nama = (jenis_tetap or "kegiatan").lower()
+    skema = list(dict.fromkeys(kegiatan.skema for kegiatan in daftar))
+    with kartu_saringan(nama):
+        with st.container(key=f"saringan-{nama}", horizontal=True, vertical_alignment="bottom"):
+            kata_kunci = cari_teks("Cari judul atau ketua", nama)
+            if jenis_tetap is None:
+                jenis = st.segmented_control(
+                    "Jenis",
+                    [SEMUA_JENIS, PENELITIAN, PENGABDIAN],
+                    default=SEMUA_JENIS,
+                    required=True,
+                )
+            else:
+                jenis = jenis_tetap
             pilihan_skema = st.selectbox(
                 "Skema",
                 skema,
                 index=None,
                 placeholder=f"Semua skema ({data.jumlah_skema})",
-                width=230,
+                width=210,
                 filter_mode=None,
+                key=f"skema-{nama}",
             )
-        with st.container(key="aksi-kegiatan", horizontal=True, vertical_alignment="center"):
-            belum_tertaut = st.checkbox(
-                f"Hanya ketua yang belum tertaut ke data dosen ({data.ketua_belum_tertaut})",
-                width="stretch",
-            )
-            saringan = FilterKegiatan(
-                kata_kunci,
-                None if jenis == SEMUA_JENIS else jenis,
-                tahun,
-                pilihan_skema,
-                belum_tertaut,
-            )
-            hasil = saring_kegiatan(daftar, saringan)
-            jumlah = data.total + len(kegiatan_tambahan())
-            if saringan != FilterKegiatan():
-                jumlah = len(hasil)
-            tampil(
-                teks(f"{format_angka(jumlah)} kegiatan ditampilkan", "t-13 semi redup"),
-                lebar="content",
-            )
-            tombol_unduh("Unduh Excel", "excel", UNDUH_EXCEL, varian="netral", ukuran="mini")
-            tombol_unduh("Unduh PDF", "pdf", UNDUH_PDF, ukuran="mini")
-    return hasil, jumlah
+            rentang = pilih_rentang_tahun(periode, nama)
+        belum_tertaut = st.checkbox(
+            f"Hanya ketua yang belum tertaut ke data dosen ({data.ketua_belum_tertaut})",
+            key=f"belum-tertaut-{nama}",
+        )
+    return FilterKegiatan(
+        kata_kunci,
+        None if jenis == SEMUA_JENIS else jenis,
+        None if rentang == (periode.awal, periode.akhir) else rentang,
+        pilihan_skema,
+        belum_tertaut,
+    )
 
 
-data = ambil_kegiatan()
+def tombol_tambah(nama: str) -> None:
+    if tombol("+ Tambah kegiatan", f"tambah-{nama}", varian="netral", ukuran="mini"):
+        formulir_kegiatan()
+
+
+def _saring_unit(daftar: Sequence[Kegiatan], unit: Unit) -> list[Kegiatan]:
+    if unit.jenjang == "prodi":
+        return [k for k in daftar if k.prodi_ketua == unit.nama]
+    return list(daftar)
+
+
+def _tampilkan_tab(
+    data: DataKegiatan,
+    unit: Unit,
+    *,
+    nama: str,
+    satuan: str,
+    judul_grafik: str,
+    seri: list[Seri],
+    jenis_tetap: str | None = None,
+) -> None:
+    semua_daftar = _saring_unit([*kegiatan_tambahan(), *data.daftar], unit)
+    baris_kpi(susun_kpi(data, jenis_tetap))
+    kartu_per_tahun(nama, judul_grafik, seri, catatan_tren(data))
+    saringan = saringan_kegiatan(data, semua_daftar, jenis_tetap=jenis_tetap)
+    hasil = saring_kegiatan(semua_daftar, saringan)
+    jumlah_awal = (
+        data.total + len(kegiatan_tambahan())
+        if jenis_tetap is None and unit.jenjang == "institusi" and saringan == FilterKegiatan()
+        else None
+    )
+    kartu_daftar(
+        nama,
+        satuan,
+        KOLOM,
+        hasil,
+        saringan,
+        "Data pribadi dosen (NIP, NIDN, tanggal lahir) tidak ditampilkan.",
+        jumlah=jumlah_awal,
+        aksi=lambda: tombol_tambah(nama),
+    )
+
+
+@st.fragment
+def isi_tab(unit: Unit) -> None:
+    """Dijalankan sendiri saat saringan berubah, setara dengan halaman Publikasi & HKI."""
+    data = ambil_kegiatan()
+    seri_penelitian = Seri(PENELITIAN, BIRU, {t.tahun: t.penelitian for t in data.per_tahun})
+    seri_pengabdian = Seri(PENGABDIAN, BIRU_MUDA, {t.tahun: t.pengabdian for t in data.per_tahun})
+    tab_halaman(
+        {
+            "Semua kegiatan": lambda: _tampilkan_tab(
+                data,
+                unit,
+                nama="kegiatan",
+                satuan="kegiatan",
+                judul_grafik="Kegiatan per tahun menurut jenis",
+                seri=[seri_penelitian, seri_pengabdian],
+            ),
+            "Penelitian": lambda: _tampilkan_tab(
+                data,
+                unit,
+                nama="penelitian",
+                satuan="penelitian",
+                judul_grafik="Penelitian per tahun",
+                seri=[seri_penelitian],
+                jenis_tetap=PENELITIAN,
+            ),
+            "Pengabdian": lambda: _tampilkan_tab(
+                data,
+                unit,
+                nama="pengabdian",
+                satuan="pengabdian",
+                judul_grafik="Pengabdian per tahun",
+                seri=[seri_pengabdian],
+                jenis_tetap=PENGABDIAN,
+            ),
+        }
+    )
+
 
 lingkup_unit()
 kepala_halaman(
     "Kegiatan Penelitian & Pengabdian",
-    "Institusi · Politeknik Elektronika Negeri Surabaya · ringkasan dan daftar kegiatan.",
+    "Ringkasan, tren, dan daftar kegiatan penelitian serta pengabdian yang menjadi dasar indikator "
+    "RIPI.",
 )
-baris_kpi(data.kpi)
-with expander("Tren per tahun dan skema terbanyak", "grafik + 6 skema", "tren", ringkas=True):
-    tren_dan_skema(data)
-hasil, jumlah = kartu_saringan(data, [*kegiatan_tambahan(), *data.daftar])
-
-with st.container(key="kartu-daftar-kegiatan"):
-    with st.container(key="kepala-daftar-kegiatan", horizontal=True, vertical_alignment="center"):
-        tampil(teks("Daftar kegiatan", "t-16 tebal", "h2"))
-        if tombol("+ Tambah kegiatan", "tambah-kegiatan", varian="netral", ukuran="mini"):
-            formulir_kegiatan()
-    tampil(tabel(KOLOM, hasil, "ringan"))
-    tampil(
-        teks(
-            f"Baris 1–{len(hasil)} dari {format_angka(jumlah)} · "
-            "gulir di tabel untuk melihat lebih banyak",
-            "t-12 redup",
-        )
-    )
-    tampil(
-        teks(
-            "Data pribadi dosen (NIP, tanggal lahir) tidak ditampilkan. Jenis kegiatan menentukan "
-            "warna: biru penelitian, emas pengabdian.",
-            "t-12 redup",
-        )
-    )
+isi_tab(unit_terpilih())

@@ -1,9 +1,11 @@
 """Penulisan angka dan daftar menurut kebiasaan Indonesia."""
 
 from collections.abc import Sequence
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 TANDA_MINUS = "−"
+BULAN = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
 BILANGAN = (
     "nol",
     "satu",
@@ -52,6 +54,11 @@ def format_persen_ringkas(nilai: float, maks_desimal: int = 2) -> str:
 def format_selisih(nilai: float, desimal: int = 2) -> str:
     """5.47 menjadi "+5,47" dan -0.88 menjadi "−0,88"."""
     return f"{'+' if nilai >= 0 else ''}{format_desimal(nilai, desimal)}"
+
+
+def format_tanggal(tanggal: date) -> str:
+    """Misalnya "8 Des 2026"."""
+    return f"{tanggal.day} {BULAN[tanggal.month - 1]} {tanggal.year}"
 
 
 def sebut_bilangan(nilai: int) -> str:

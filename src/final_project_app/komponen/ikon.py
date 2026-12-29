@@ -8,6 +8,12 @@ GAMBAR = {
     "beranda": (
         '<path d="M3 10.5L12 3L21 10.5V20C21 20.2652 20.8946 20.5196 20.7071 20.7071C20.5196 20.8946 20.2652 21 20 21H15V15H9V21H4C3.73478 21 3.48043 20.8946 3.29289 20.7071C3.10536 20.5196 3 20.2652 3 20V10.5Z"/>'
     ),
+    "daftar": (
+        '<rect x="5" y="4" width="14" height="17" rx="2"/>'
+        '<path d="M9 2.5H15V5.5H9ZM9 11H15M9 15.5H13"/>'
+    ),
+    "banding": ('<path d="M4 21H20M6.5 21V12M12 21V4M17.5 21V9"/>'),
+    "menu-samping": ('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4V20"/>'),
     "cari": ('<circle cx="10" cy="10" r="6"/><path d="M21 21L14.5 14.5"/>'),
     "cari-kolom": ('<circle cx="11" cy="11" r="7"/><path d="M20 20L16 16"/>'),
     "buku": (
@@ -20,7 +26,6 @@ GAMBAR = {
         '<circle cx="12" cy="12" r="1"/>'
     ),
     "tren": ('<path d="M3 17L9 11L13 15L21 7M15 7H21V13"/>'),
-    "unduh": ('<path d="M12 3V15M7 10L12 15L17 10M4 21H20"/>'),
     "unggah": ('<path d="M12 16V4M7 9L12 4L17 9M4 20H20"/>'),
     "lampu": (
         '<path d="M9 18H15M10 22H14"/>'

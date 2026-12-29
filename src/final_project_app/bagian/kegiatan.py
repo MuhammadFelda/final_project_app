@@ -40,7 +40,7 @@ def formulir_kegiatan() -> None:
         judul = st.text_input("Judul", "Pelatihan Pemrograman IoT untuk Guru SMK Mitra")
         with st.container(key="isian-tiga", horizontal=True, wrap=False):
             jenis = st.selectbox("Jenis", list(JENIS), index=1, filter_mode=None)
-            tahun = st.text_input("Tahun", "2026", max_chars=4)
+            tahun = st.text_input("Tahun", "2025", max_chars=4)
             st.text_input("Dana disetujui (Rp)", "15.000.000")
         with st.container(key="isian-dua", horizontal=True, wrap=False):
             skema = st.selectbox("Skema (hanya yang sudah bertanda)", SKEMA, filter_mode=None)

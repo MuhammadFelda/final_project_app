@@ -96,14 +96,12 @@
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  height: 170px;
+  min-height: 170px;
   padding: 16px;
-  overflow: hidden;
   border: 1px solid var(--garis-lembut);
   border-radius: 10px;
   background: var(--white);
   box-shadow: var(--bayangan-kartu);
-  white-space: nowrap;
 }
 
 .kpi-ikon {
@@ -181,87 +179,125 @@
 .legenda { gap: 16px; }
 
 .legenda li {
-  gap: 8px;
-  font-size: 13px;
-  line-height: 20px;
+  gap: 6px;
+  color: var(--teks-sekunder);
+  font-size: 12px;
+  line-height: 15px;
   white-space: nowrap;
 }
 
-.legenda span {
+.legenda-garis li {
+  gap: 8px;
+  color: var(--teks);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.legenda-garis span {
   width: 18px;
   height: 4px;
   border-radius: 2px;
 }
 
-.legenda-kotak li {
-  gap: 6px;
-  color: var(--teks-sekunder);
-  font-size: 12px;
-  line-height: 15px;
-}
-
 .legenda-kotak span {
   width: 10px;
   height: 10px;
+  border-radius: 2px;
 }
 
-/* ---------- Bar mendatar ---------- */
+/* ---------- Skala 0–100% ---------- */
 
-.daftar-bar {
+/* Garis bantu tiap 25%, dan garis target di posisi --target. */
+.skala {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-right: 1px solid var(--garis-lembut);
+  background: repeating-linear-gradient(to right, var(--garis-lembut) 0 1px, transparent 1px 25%);
+}
+
+.skala::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(var(--target) - 1px);
+  width: 2px;
+  background: var(--teks);
+}
+
+.skala i { position: absolute; }
+
+.sumbu-persen {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
+  color: var(--teks-sekunder);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
 }
 
-.daftar-bar.rapat { gap: 10px; }
+.sumbu-persen i {
+  display: flex;
+  justify-content: center;
+  width: 0;
+  font-style: normal;
+}
 
-.daftar-bar li {
+/* Batang per unit: nama di kiri, batang di tengah, ruang untuk angka di kanan. */
+.batang-unit {
+  --lebar-nama: 280px;
+  --ruang-angka: 84px;
+}
+
+.batang-unit li {
+  display: grid;
+  grid-template-columns: var(--lebar-nama) minmax(0, 1fr) var(--ruang-angka);
+  align-items: center;
+  min-height: 52px;
+}
+
+.batang-unit li p { padding-right: 12px; }
+.batang-unit .skala { align-self: stretch; }
+.batang-unit li b { font-size: 14px; font-weight: 600; line-height: 18px; }
+
+.batang {
+  top: calc(50% - 12px);
+  left: 0;
+  height: 24px;
+  min-width: 3px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* Angkanya satu kolom di kanan, jadi tidak pernah menimpa garis target. */
+.batang-nilai {
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 14px;
-  line-height: 18px;
+  justify-content: flex-end;
+  gap: 6px;
   white-space: nowrap;
 }
 
-.bar-lintasan {
+.batang-target,
+.batang-unit .sumbu-persen { margin: 0 var(--ruang-angka) 0 var(--lebar-nama); }
+
+.batang-target {
   position: relative;
-  flex-grow: 1;
-  height: 22px;
+  height: 26px;
 }
 
-.bar,
-.bar-target {
+.batang-target b {
   position: absolute;
-  top: 0;
-  bottom: 0;
-}
-
-.bar {
-  left: 0;
-  min-width: 4px;
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--grafik-biru) 30%, transparent);
-}
-
-.bar-target {
-  width: 2px;
-  background: var(--teks-sekunder);
-}
-
-.bar-label {
-  position: absolute;
-  top: 2px;
-  left: 10px;
-  font-weight: 500;
-}
-
-.bar-nilai {
-  flex-shrink: 0;
-  width: 100px;
+  left: var(--target);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--teks);
+  color: var(--white);
+  font-size: 12px;
   font-weight: 600;
-  text-align: right;
+  line-height: 18px;
+  transform: translateX(-50%);
 }
+
+.batang-unit .sumbu-persen { padding-top: 6px; }
 
 /* ---------- Tabel ---------- */
 
@@ -329,12 +365,13 @@
 
 .tabel-ringan thead { background: var(--primer-50); color: var(--teks-sekunder); }
 .tabel-ringan th { padding-block: 9px; font-size: 12px; font-weight: 700; letter-spacing: 0; line-height: 15px; }
-.tabel-ringan td { padding-block: 10px; font-size: 13px; line-height: 16px; }
+.tabel-ringan td { padding-block: 10px; font-size: 13px; line-height: 18px; }
 
-.tabel .potong {
+.potong {
+  display: -webkit-box;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .tabel .tabel-kosong,

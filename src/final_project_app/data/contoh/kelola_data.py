@@ -204,25 +204,25 @@ HASIL_BACA_SK = HasilBacaSk(
     jumlah_cocok=15,
     baris=[
         BarisSk(
-            "Sistem pemantauan kualitas air berbasis IoT untuk tambak (contoh)",
+            "Sistem pemantauan kualitas air berbasis IoT untuk tambak",
             "Dr. Ir. Amang Sudarsono, M.T.",
             45_000_000,
             dosen="Amang Sudarsono",
         ),
         BarisSk(
-            "Deteksi dini kerusakan motor listrik dengan analisis getaran (contoh)",
+            "Deteksi dini kerusakan motor listrik dengan analisis getaran",
             "Eko B. Utomo",
             30_000_000,
             kandidat=("Eko Budi Utomo", "Eko Budi Santoso"),
         ),
         BarisSk(
-            "Model prediksi beban jaringan seluler kampus (contoh)",
+            "Model prediksi beban jaringan seluler kampus",
             "I G. Puja Astawa",
             35_000_000,
             kandidat=("I Gede Puja Astawa", "I Gede Astawa"),
         ),
         BarisSk(
-            "Aplikasi pembelajaran bahasa isyarat (contoh)",
+            "Aplikasi pembelajaran bahasa isyarat",
             "Budi Santoso (dosen tamu)",
             20_000_000,
         ),

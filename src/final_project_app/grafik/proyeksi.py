@@ -11,6 +11,7 @@ from final_project_app.grafik.dasar import (
     buat_figur,
     garis_bantu,
     garis_halus,
+    simpan_figur,
     tampilkan,
     transparan,
     tulis,
@@ -26,6 +27,15 @@ TINGGI_TOOLTIP = 96
 
 
 def grafik_proyeksi(deret: Deret, target: float) -> None:
+    maks, _ = _sumbu_y(deret, target)
+    with st.container(key="kotak-grafik-proyeksi"):
+        tampilkan(_susun_figur(deret, target), "proyeksi")
+        # Seperti di Figma, keterangan tahun terakhir terlihat sejak awal.
+        tampil(_tooltip_tetap(deret.proyeksi[-1], target, maks))
+
+
+@simpan_figur
+def _susun_figur(deret: Deret, target: float) -> go.Figure:
     aktual = [(titik.tahun, titik.nilai) for titik in deret.historis]
     proyeksi = [(titik.tahun, titik.nilai) for titik in deret.proyeksi]
     maks, langkah = _sumbu_y(deret, target)
@@ -50,11 +60,7 @@ def grafik_proyeksi(deret: Deret, target: float) -> None:
         yshift=14,
     )
     _pasang_tooltip(figur, deret, target)
-
-    with st.container(key="kotak-grafik-proyeksi"):
-        tampilkan(figur, "proyeksi")
-        # Seperti di Figma, keterangan tahun terakhir terlihat sejak awal.
-        tampil(_tooltip_tetap(deret.proyeksi[-1], target, maks))
+    return figur
 
 
 def _sumbu_y(deret: Deret, target: float) -> tuple[int, int]:
@@ -150,9 +156,6 @@ def _gambar_titik_akhir(figur: go.Figure, titik: tuple[int, float]) -> None:
             cliponaxis=False,
             hoverinfo="skip",
         )
-
-
-# ---------- Keterangan saat grafik disorot ----------
 
 
 def _isi_tooltip(titik, target: float) -> list[tuple[str, str, str]]:

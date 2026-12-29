@@ -7,9 +7,9 @@ from final_project_app import rute
 from final_project_app.kerangka.unit import parameter_unit
 from final_project_app.komponen.html import tampil
 from final_project_app.komponen.ikon import ikon
+from final_project_app.publikasi_hki.data import ambil_tanggal_data
+from final_project_app.util.format import format_tanggal
 from final_project_app.warna import PRIMER
-
-TANGGAL_DATA = "8 Des 2026"
 
 
 def bilah_atas(aktif: rute.Rute) -> None:
@@ -23,7 +23,7 @@ def bilah_atas(aktif: rute.Rute) -> None:
         )
         tampil(
             Markup('<span class="tanggal-data t-kecil">{}Data per {}</span>').format(
-                ikon("kalender", 16, PRIMER), TANGGAL_DATA
+                ikon("kalender", 16, PRIMER), format_tanggal(ambil_tanggal_data())
             ),
             lebar="content",
         )

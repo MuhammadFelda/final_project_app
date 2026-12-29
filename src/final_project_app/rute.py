@@ -35,9 +35,8 @@ DETAIL = _rute(
 PERBANDINGAN = _rute(
     "perbandingan", "perbandingan", "Perbandingan unit", "Capaian indikator · Perbandingan unit"
 )
-EKSPOR = _rute("ekspor", "ekspor", "Ekspor laporan", "Laporan & data · Ekspor laporan")
-METODE = _rute("metode", "metode", "Metode & data", "Laporan & data · Metode & data")
-KELOLA_DATA = _rute("kelola_data", "kelola-data", "Kelola data", "Laporan & data · Kelola data")
+METODE = _rute("metode", "metode", "Metode & data", "Data · Metode & data")
+KELOLA_DATA = _rute("kelola_data", "kelola-data", "Kelola data", "Data · Kelola data")
 TINJAU_SK = _rute(
     "tinjau_sk", "tinjau-sk", "Tinjau hasil bacaan SK", "Kelola data · Dokumen SK · Tinjau"
 )
@@ -50,7 +49,6 @@ SEMUA_RUTE = (
     INDIKATOR,
     DETAIL,
     PERBANDINGAN,
-    EKSPOR,
     METODE,
     KELOLA_DATA,
     TINJAU_SK,

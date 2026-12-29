@@ -11,6 +11,10 @@ from final_project_app.komponen.html import gabung, tampil
 from final_project_app.komponen.ikon import alamat_data, ikon
 
 
+def logo_pens() -> Markup:
+    return Markup('<img class="logo-pens" alt="Logo PENS" src="app/static/gambar/logo-pens.png">')
+
+
 def kepala_halaman(judul: str, keterangan: str) -> None:
     tampil(
         Markup(
@@ -52,29 +56,28 @@ def lencana_status(status: Status) -> Markup:
     )
 
 
-def gambar_tanda(tercapai: bool) -> str:
-    """SVG centang hijau atau silang merah."""
-    if tercapai:
-        garis, tebal, warna = "M2.2 8.6L4.6 12L11.6 2", 1.5, w.SUKSES_700
-    else:
-        garis, tebal, warna = "M2 2L12 12M12 2L2 12", 1, w.BAHAYA_700
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" fill="none">'
-        f'<path d="{garis}" stroke="{warna}" stroke-width="{tebal}"/></svg>'
-    )
-
-
 def tanda(tercapai: bool) -> Markup:
-    """Tanda centang atau silang di dalam teks. Ukurannya mengikuti ukuran teks."""
-    return Markup('<img class="tanda" alt="" src="{}">').format(alamat_data(gambar_tanda(tercapai)))
+    """Centang hijau atau silang merah di dalam teks. Ukurannya mengikuti ukuran teks."""
+    if tercapai:
+        garis, warna = "M2.2 8.6L4.6 12L11.6 2", w.SUKSES_700
+    else:
+        garis, warna = "M2 2L12 12M12 2L2 12", w.BAHAYA_700
+    gambar = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14" fill="none">'
+        f'<path d="{garis}" stroke="{warna}" stroke-width="1.5"/></svg>'
+    )
+    return Markup('<img class="tanda" alt="" src="{}">').format(alamat_data(gambar))
 
 
-def legenda(item: Iterable[tuple[str, str]], bentuk: str = "garis") -> Markup:
-    """Keterangan warna grafik. `item`: pasangan label dan nama warna di token.css."""
+def legenda(item: Iterable[tuple[str, str]], bentuk: str = "kotak") -> Markup:
+    """Keterangan warna grafik. `item`: pasangan label dan warna dari warna.py.
+
+    `bentuk`: "kotak" atau "garis".
+    """
     return Markup('<ul class="legenda legenda-{}">{}</ul>').format(
         bentuk,
         gabung(
-            Markup('<li><span style="background:var(--{})"></span>{}</li>').format(warna, label)
+            Markup('<li><span style="background:{}"></span>{}</li>').format(warna, label)
             for label, warna in item
         ),
     )
@@ -90,32 +93,3 @@ def baris_kpi(daftar: Sequence[Kpi]) -> None:
         for kpi in daftar
     )
     tampil(Markup('<div class="petak petak-4">{}</div>').format(gabung(kartu)))
-
-
-def daftar_bar(
-    item: Iterable[tuple[str, float, str | Markup]],
-    lebar_maks: float = 2 / 3,
-    target: float | None = None,
-) -> Markup:
-    """Bar mendatar dengan label di atasnya.
-
-    `item`: label, panjang bar (0 sampai 1), dan teks nilai di kanan. `lebar_maks` adalah bagian
-    lintasan yang dipakai saat panjangnya 1. `target` (0 sampai 1) memberi garis tegak.
-    """
-    garis = (
-        Markup('<span class="bar-target" style="left:{:.3f}%"></span>').format(
-            target * lebar_maks * 100
-        )
-        if target is not None
-        else ""
-    )
-    return Markup('<ul class="daftar-bar {}">{}</ul>').format(
-        "rapat" if target is not None else "",
-        gabung(
-            Markup(
-                '<li><span class="bar-lintasan"><span class="bar" style="width:{:.3f}%"></span>'
-                '{}<span class="bar-label">{}</span></span><span class="bar-nilai">{}</span></li>'
-            ).format(porsi * lebar_maks * 100, garis, label, nilai)
-            for label, porsi, nilai in item
-        ),
-    )

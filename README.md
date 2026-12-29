@@ -1,10 +1,10 @@
-# Dashboard Kinerja Publikasi & HKI PENS
+# Dashboard Kinerja Penelitian, Pengabdian, Publikasi & HKI PENS
 
 Dashboard untuk memantau capaian dan proyeksi 12 indikator RIPI PENS dari data publikasi, HKI, penelitian, dan pengabdian. Seluruhnya ditulis dengan Python: tampilan memakai [Streamlit](https://streamlit.io), grafik memakai [Plotly](https://plotly.com/python/), dan data disimpan di [PostgreSQL](https://www.postgresql.org).
 
 ![Halaman Beranda](docs/gambar/beranda.png)
 
-> **Status:** semua tampilan sudah jadi sesuai Figma. Publikasi, HKI, research group, dan hasil regresi dibaca dari PostgreSQL. Kegiatan Penelitian & Pengabdian serta Kelola data masih memakai data contoh.
+> **Status:** semua tampilan sudah jadi mengikuti Figma, dengan beberapa [perubahan yang disengaja](docs/PETA-FIGMA.md#yang-sengaja-berbeda-dari-figma). Publikasi, HKI, research group, dan hasil modelnya sudah memakai data asli. Penelitian & Pengabdian serta Kelola data masih memakai data contoh. Yang belum dibuat dicatat di [Pengembangan berikutnya](docs/PETA-FIGMA.md#pengembangan-berikutnya).
 
 ## Menjalankan di laptop
 
@@ -30,21 +30,29 @@ Butuh [Git](https://git-scm.com), [PostgreSQL](https://www.enterprisedb.com/down
    cp .streamlit/secrets.toml.example .streamlit/secrets.toml
    ```
 
-5. Buat dan isi basis datanya. Cukup sekali, atau setiap kali isi `basisdata/` berubah:
-
-   ```bash
-   uv run python -m final_project_app.basisdata.isi_data
-   ```
-
-6. Jalankan dashboard:
+5. Jalankan dashboard:
 
    ```bash
    uv run streamlit run app.py
    ```
 
-Pustaka terpasang otomatis saat uv pertama kali dijalankan. Browser terbuka di http://localhost:8501. Tekan **Masuk** untuk membuka Beranda. Halaman masuk belum memeriksa kata sandi.
+Pustaka terpasang otomatis saat uv pertama kali dijalankan. Basis data dan tabelnya juga dibuat sendiri dari CSV di `src/final_project_app/publikasi_hki/hasil/`, dan diisi ulang setiap kali CSV itu berubah. Browser terbuka di http://localhost:8501. Tekan **Masuk** untuk membuka Beranda. Halaman masuk belum memeriksa kata sandi.
 
 Untuk menghentikan, tekan `Ctrl + C` di terminal.
+
+### Memperbarui hasil model
+
+Setiap modul punya foldernya sendiri, jadi memperbarui yang satu tidak mengubah yang lain.
+
+**Penelitian & Pengabdian:** modelnya belum tersambung. Kerangkanya ada di [`src/final_project_app/penelitian_pengabdian/`](src/final_project_app/penelitian_pengabdian/README.md).
+
+**Publikasi & HKI:** jalankan notebook 01, 02, dan 03 sampai selesai, jalankan perintah berikut di folder repo ini, lalu muat ulang halaman dashboard. Hanya bisa dijalankan yang punya folder proyek modelnya.
+
+```bash
+uv run python -m final_project_app.publikasi_hki.model
+```
+
+Letak folder modelnya, isi yang ditulis, dan arti pesan kesalahannya ada di [`src/final_project_app/publikasi_hki/`](src/final_project_app/publikasi_hki/README.md).
 
 ### Lewat VS Code
 
@@ -55,14 +63,14 @@ Untuk menghentikan, tekan `Ctrl + C` di terminal.
 
 ## Perintah
 
-| Perintah                                                | Kegunaan                                                 |
-| ------------------------------------------------------- | -------------------------------------------------------- |
-| `uv run streamlit run app.py`                           | Menjalankan dashboard                                    |
-| `uv run python -m final_project_app.basisdata.isi_data` | Menghapus isi basis data lalu mengisinya lagi            |
-| `uv add nama-pustaka`                                   | Menambah pustaka                                         |
-| `uv run ruff format .`                                  | Merapikan format kode                                    |
-| `uv run ruff check . --fix`                             | Memeriksa aturan kode dan memperbaiki yang bisa otomatis |
-| `uv run pytest`                                         | Menjalankan tes di basis data terpisah                   |
+| Perintah                                                 | Kegunaan                                                 |
+| -------------------------------------------------------- | -------------------------------------------------------- |
+| `uv run streamlit run app.py`                            | Menjalankan dashboard                                    |
+| `uv run python -m final_project_app.publikasi_hki.model` | Mengambil hasil notebook Publikasi & HKI terbaru         |
+| `uv add nama-pustaka`                                    | Menambah pustaka                                         |
+| `uv run ruff format .`                                   | Merapikan format kode                                    |
+| `uv run ruff check . --fix`                              | Memeriksa aturan kode dan memperbaiki yang bisa otomatis |
+| `uv run pytest`                                          | Menjalankan tes di basis data terpisah                   |
 
 ## Isi repo
 
@@ -71,7 +79,7 @@ Untuk menghentikan, tekan `Ctrl + C` di terminal.
 ├── app.py                    Titik masuk dashboard
 ├── src/final_project_app/    Kode dashboard
 ├── tests/                    Tes
-├── static/fonts/             Huruf Plus Jakarta Sans
+├── static/                   Huruf Plus Jakarta Sans dan logo PENS
 ├── docs/                     Panduan untuk yang mengerjakan
 ├── .streamlit/               Tema Streamlit dan contoh pengaturan PostgreSQL
 ├── pyproject.toml            Daftar pustaka dan pengaturan alat

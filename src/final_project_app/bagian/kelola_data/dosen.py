@@ -6,9 +6,8 @@ from markupsafe import Markup
 from final_project_app.data.kelola_data import ambil_dosen
 from final_project_app.domain.kelola_data import DataDosen, Dosen, RiwayatProdi
 from final_project_app.komponen.html import gabung, tampil, teks
-from final_project_app.komponen.pesan import UNDUH_EXCEL
 from final_project_app.komponen.tabel import Kolom, tabel, tabel_interaktif
-from final_project_app.komponen.tombol import chip_saring, tombol_menyusul, tombol_unduh
+from final_project_app.komponen.tombol import chip_saring, tombol_menyusul
 from final_project_app.komponen.umum import chip
 
 KUNCI_KATEGORI = "kategori-dosen"
@@ -85,8 +84,8 @@ def _saringan_dosen(data: DataDosen) -> list[Dosen]:
     with st.container(key="saringan-dosen", horizontal=True, vertical_alignment="bottom"):
         kata_kunci = st.text_input(
             "Cari dosen",
-            key="panah-cari-dosen",
-            placeholder="Nama, NIDN atau NIP",
+            key="cari-dosen",
+            placeholder="Nama dosen",
             live=True,
             width=320,
         )
@@ -96,7 +95,6 @@ def _saringan_dosen(data: DataDosen) -> list[Dosen]:
             width=300,
             filter_mode=None,
         )
-        tombol_unduh("Unduh Excel", "excel", UNDUH_EXCEL, ikon="unduh")
         tombol_menyusul("Tambah dosen", "dosen")
     kategori = st.session_state.get(KUNCI_KATEGORI)
     return [
@@ -108,16 +106,13 @@ def _saringan_dosen(data: DataDosen) -> list[Dosen]:
     ]
 
 
-# ---------- Rincian dosen ----------
-
-
 def _rincian_dosen(dosen: Dosen) -> None:
     with st.container(key="kartu-bayangan-rincian-dosen", width=400):
         tampil(
             Markup(
                 '<header class="deret renggang"><div class="tumpuk j2"><h2 class="t-h3">{}</h2>'
-                '<p class="t-kecil redup">NIDN —&nbsp; ·&nbsp; NIP —</p></div>{}</header>'
-            ).format(dosen.nama, chip(dosen.label_status, dosen.warna_status))
+                '<p class="t-kecil redup">{}</p></div>{}</header>'
+            ).format(dosen.nama, dosen.jabatan, chip(dosen.label_status, dosen.warna_status))
         )
         with st.container(key="riwayat-prodi"):
             tampil(
@@ -147,7 +142,6 @@ def _rincian_dosen(dosen: Dosen) -> None:
                 )
             )
         )
-        tampil(teks("Contoh data untuk prototipe.", "t-kecil redup"))
 
 
 def _baris_riwayat(riwayat: RiwayatProdi) -> Markup:

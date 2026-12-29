@@ -4,8 +4,11 @@ import streamlit as st
 from markupsafe import Markup
 
 from final_project_app.bagian.indikator.gambar import grafik_riwayat
+from final_project_app.bagian.metode import penelitian_pengabdian
 from final_project_app.domain.capaian import Capaian, Deret, Narasi, teks_rentang, teks_selisih
 from final_project_app.domain.indikator import Sumber
+from final_project_app.domain.narasi import kalimat_umum
+from final_project_app.domain.periode import Periode
 from final_project_app.domain.unit import Unit
 from final_project_app.grafik.proyeksi import grafik_proyeksi
 from final_project_app.komponen.html import gabung, tampil, teks
@@ -20,20 +23,18 @@ from final_project_app.util.format import (
     format_ringkas,
     format_selisih,
 )
+from final_project_app.warna import AMBER, AMBER_PUDAR, BIRU, SUKSES_700
 
 LEGENDA = [
-    ("Aktual", "grafik-biru"),
-    ("Proyeksi", "grafik-amber"),
-    ("Rentang 95%", "grafik-amber-pudar"),
-    ("Target RIPI", "sukses-700"),
+    ("Aktual", BIRU),
+    ("Proyeksi", AMBER),
+    ("Rentang 95%", AMBER_PUDAR),
+    ("Target RIPI", SUKSES_700),
 ]
 
 
 def _lencana(isi: str | Markup, warna: str) -> Markup:
     return Markup('<span class="lencana-kotak chip-{} t-12 sedang">{}</span>').format(warna, isi)
-
-
-# ---------- Kartu ringkasan ----------
 
 
 def ringkasan_proyeksi(capaian: Capaian, narasi: Narasi | None) -> None:
@@ -54,7 +55,7 @@ def ringkasan_proyeksi(capaian: Capaian, narasi: Narasi | None) -> None:
         kelas="hijau" if capaian.tercapai else "merah",
         target=indikator.target,
         selisih=teks_selisih(capaian.selisih),
-        narasi=narasi.ringkasan if narasi else _kalimat_umum(capaian),
+        narasi=narasi.ringkasan if narasi else kalimat_umum(capaian),
     )
     kanan = Markup(
         '<div class="ringkasan-kanan"><h2 class="t-14 sedang">Posisi terhadap target RIPI 2029'
@@ -73,23 +74,6 @@ def ringkasan_proyeksi(capaian: Capaian, narasi: Narasi | None) -> None:
     )
 
 
-def _kalimat_umum(capaian: Capaian) -> str:
-    deret = capaian.deret
-    awal, aktual = deret.historis[0], deret.historis[-1]
-    perlu_per_tahun = (capaian.indikator.target - aktual.nilai) / (2029 - aktual.tahun)
-    tren = f"tren saat ini {format_desimal(deret.kemiringan, 1)} poin per tahun"
-    pembuka = (
-        f"Jika tren {awal.tahun}–{aktual.tahun} berlanjut, nilainya sekitar "
-        f"{format_persen(capaian.proyeksi, 1)} pada 2029."
-    )
-    if perlu_per_tahun <= 0:
-        return f"{pembuka} Nilai {aktual.tahun} sudah di atas target, dengan {tren}."
-    return (
-        f"{pembuka} Agar target tercapai, kenaikannya perlu sekitar "
-        f"{format_desimal(perlu_per_tahun, 1)} poin per tahun, sedangkan {tren}."
-    )
-
-
 def _bar_posisi(label: str, nilai: float, target: float) -> Markup:
     """Bar merah dan hijau yang terbelah di titik target, dengan penanda posisi nilai."""
     return Markup(
@@ -101,22 +85,17 @@ def _bar_posisi(label: str, nilai: float, target: float) -> Markup:
     ).format(label, format_persen(nilai, 1), target, "di-atas" if nilai >= target else "", nilai)
 
 
-# ---------- Empat kotak angka ----------
-
-
-def kpi_proyeksi(capaian: Capaian, narasi: Narasi | None) -> None:
+def kpi_proyeksi(capaian: Capaian) -> None:
     deret = capaian.deret
     proyeksi = deret.proyeksi[-1]
     sebelumnya, aktual = deret.historis[-2:]
-    catatan_aktual = narasi.catatan_aktual if narasi else None
     dibatasi = proyeksi.nilai == 100
     kartu = [
         _kartu_nilai(
             f"Aktual {aktual.tahun}",
             format_persen_ringkas(aktual.nilai),
             _perubahan(aktual.nilai - sebelumnya.nilai),
-            catatan_aktual
-            or f"dibanding {sebelumnya.tahun} ({format_persen_ringkas(sebelumnya.nilai)})",
+            f"dibanding {sebelumnya.tahun} ({format_persen_ringkas(sebelumnya.nilai)})",
             grafik_riwayat(deret),
         ),
         _kartu_nilai(
@@ -165,9 +144,6 @@ def _teks_poin(nilai: float) -> str:
     return f"{'+' if nilai >= 0 else TANDA_MINUS}{format_ringkas(abs(nilai), 1)}"
 
 
-# ---------- Grafik ----------
-
-
 def kartu_grafik(unit: Unit, capaian: Capaian, narasi: Narasi | None) -> None:
     indikator, deret = capaian.indikator, capaian.deret
     awal, akhir = deret.historis[0].tahun, deret.historis[-1].tahun
@@ -180,7 +156,7 @@ def kartu_grafik(unit: Unit, capaian: Capaian, narasi: Narasi | None) -> None:
                 '<header class="kepala-grafik"><div class="tumpuk j4"><h2 class="t-16 semi">'
                 'Tren dan proyeksi {}</h2><p class="t-13 redup">{} · {} · {}–2029</p></div>{}'
                 "</header>"
-            ).format(indikator.kode, judul, nama_unit, awal, legenda(LEGENDA, "kotak"))
+            ).format(indikator.kode, judul, nama_unit, awal, legenda(LEGENDA))
         )
         grafik_proyeksi(deret, indikator.target)
         tampil(
@@ -198,12 +174,9 @@ def kartu_grafik(unit: Unit, capaian: Capaian, narasi: Narasi | None) -> None:
 
 def _nama_metode(sumber: Sumber, deret: Deret, awal: int, akhir: int) -> str:
     if sumber == Sumber.PENELITIAN_PENGABDIAN:
-        return f"Tren linier tahunan {awal}–{akhir}"
+        return f"{penelitian_pengabdian.METODE_PROYEKSI} {awal}–{akhir}"
     dibatasi = any(titik.nilai in (0, 100) for titik in deret.proyeksi)
-    return f"Regresi linier (OLS) data {awal}–{akhir}{', dibatasi 0–100%' if dibatasi else ''}"
-
-
-# ---------- Tabel dan penjelasan ----------
+    return f"Regresi linear (OLS) data {awal}–{akhir}{', dibatasi 0–100%' if dibatasi else ''}"
 
 
 def _kolom_proyeksi(target: float) -> list[Kolom]:
@@ -243,16 +216,16 @@ def tabel_detail(capaian: Capaian) -> None:
                 tampil(tabel(KOLOM_HISTORIS, deret.historis, sudut="bawah"))
 
 
-def cara_membaca() -> None:
+def cara_membaca(periode: Periode) -> None:
     with expander("Cara membaca grafik dan rentang keyakinan", "CI vs PI, batas 0–100%", "cara"):
         tampil(
             Markup(
                 '<ul class="kartu daftar-cara t-14">'
-                "<li>• Garis biru: nilai nyata 2020–2025. Garis amber putus-putus: proyeksi "
-                "2026–2029.</li>"
+                "<li>• Garis biru: nilai nyata {}. Garis amber putus-putus: proyeksi "
+                "{}.</li>"
                 "<li>• Pita amber (CI 95%): rentang tren rata-rata. PI 95% di tabel: rentang satu "
                 "nilai tahunan, jadi lebih lebar.</li>"
                 "<li>• Garis putus hijau: target. Proyeksi dibatasi 0–100% karena indikator berupa "
                 "persentase.</li></ul>"
-            )
+            ).format(periode.historis, periode.proyeksi)
         )

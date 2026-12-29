@@ -21,7 +21,7 @@ class Status(StrEnum):
 class TitikHistoris:
     tahun: int
     nilai: float
-    galat_loocv: float
+    galat_loocv: float | None = None
     """Selisih nilai nyata dengan tebakan model saat tahun itu tidak ikut dilatih."""
 
 
@@ -31,7 +31,7 @@ class TitikProyeksi:
     nilai: float
     ci: Rentang
     """Selang keyakinan 95%."""
-    pi: Rentang
+    pi: Rentang | None = None
     """Selang prediksi 95%."""
 
 
@@ -40,7 +40,7 @@ class Deret:
     """Keluaran model untuk satu indikator di satu unit."""
 
     kemiringan: float
-    """Kemiringan garis regresi, poin per tahun."""
+    """Perubahan rata-rata, poin per tahun. Pada regresi linear sama dengan slope."""
     historis: tuple[TitikHistoris, ...]
     proyeksi: tuple[TitikProyeksi, ...]
 
@@ -86,6 +86,8 @@ class Capaian:
 class CapaianUnit:
     unit: Unit
     capaian: Capaian
+    dosen_aktif: int
+    """Pada tahun data terakhir."""
 
 
 @dataclass(frozen=True)
@@ -94,7 +96,6 @@ class Narasi:
 
     ringkasan: str
     judul_grafik: str
-    catatan_aktual: str | None = None
 
 
 def paling_jauh_dari_target(daftar: Sequence[Capaian]) -> Capaian | None:

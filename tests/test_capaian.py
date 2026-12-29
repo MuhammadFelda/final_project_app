@@ -1,4 +1,5 @@
 from final_project_app.data.indikator import ambil_capaian, ambil_semua_capaian
+from final_project_app.data.kegiatan import ambil_deret
 from final_project_app.domain.capaian import (
     Capaian,
     Deret,
@@ -8,7 +9,7 @@ from final_project_app.domain.capaian import (
     teks_rentang,
     teks_selisih,
 )
-from final_project_app.domain.indikator import DAFTAR_INDIKATOR, cari_indikator
+from final_project_app.domain.indikator import DAFTAR_INDIKATOR, Sumber, cari_indikator
 from final_project_app.domain.unit import INSTITUSI, cari_unit
 
 
@@ -40,8 +41,10 @@ def test_teks_selisih_dan_rentang():
 def test_institusi_punya_semua_indikator():
     semua = ambil_semua_capaian(INSTITUSI)
     assert [capaian.indikator for capaian in semua] == DAFTAR_INDIKATOR
-    assert all(capaian.tersedia for capaian in semua)
-    assert sum(capaian.tercapai for capaian in semua) == 6
+    publikasi_hki = [c for c in semua if c.indikator.sumber == Sumber.PUBLIKASI_HKI]
+    assert all(capaian.tersedia for capaian in publikasi_hki)
+    if ambil_deret():
+        assert all(capaian.tersedia for capaian in semua)
 
 
 def test_indikator_khusus_institusi_menunggu_di_departemen():

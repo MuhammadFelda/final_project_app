@@ -35,12 +35,6 @@ def tombol(
     )
 
 
-def tombol_unduh(label: str, key: str, pesan: str, **pilihan) -> None:
-    """Tombol unduh. Berkasnya belum dibuat, jadi baru menampilkan pesan."""
-    if tombol(label, f"unduh-{key}", **pilihan):
-        st.toast(pesan)
-
-
 def tombol_menyusul(label: str, key: str, **pilihan) -> None:
     """Tombol dari Figma yang fungsinya belum dibuat."""
     if tombol(label, f"menyusul-{key}", **pilihan):

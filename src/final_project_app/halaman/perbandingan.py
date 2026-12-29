@@ -29,8 +29,8 @@ kepala_halaman(
     "Perbandingan unit",
     f"Proyeksi 2029 tiap program studi di {departemen.nama} untuk satu indikator."
     if departemen
-    else "Proyeksi 2029 tiap departemen untuk satu indikator. Pilih departemen di bagian Tingkat "
-    "program studi untuk melihat prodinya.",
+    else "Proyeksi 2029 tiap departemen untuk satu indikator. Buka tab Program studi untuk melihat "
+    "prodinya.",
 )
 pilih_sumber_indikator(indikator)
 with st.container(key="pilihan-perbandingan", horizontal=True, vertical_alignment="bottom"):

@@ -40,6 +40,11 @@ _GAYA = {
 }
 
 
+def teks_potong(isi: str, lengkap: str | None = None) -> Markup:
+    """Teks yang dipotong setelah dua baris. Teks lengkapnya muncul saat disorot."""
+    return Markup('<span class="potong" title="{}">{}</span>').format(lengkap or isi, isi)
+
+
 def _bantalan(kolom: Sequence[Kolom], gaya: _Gaya) -> list[tuple[int, int]]:
     """Jarak kiri dan kanan tiap kolom."""
     akhir = len(kolom) - 1
@@ -74,8 +79,8 @@ def tabel(
 ) -> Markup:
     """Tabel HTML.
 
-    Kepadatan: "longgar" untuk laporan, "bergaris" untuk Kelola data, "padat" untuk rincian, dan
-    "ringan" untuk tabel di dalam kartu. `sudut="bawah"` dipakai di dalam expander.
+    Kepadatan: "longgar" untuk ringkasan, "bergaris" untuk Kelola data, "padat" untuk rincian, dan
+    "ringan" untuk daftar di dalam kartu. `sudut="bawah"` dipakai di dalam expander.
     `tinggi` (px) membuat tabel bisa digulir; kepalanya tetap terlihat saat isinya digulir.
     """
     bantalan = _bantalan(kolom, _GAYA[kepadatan])

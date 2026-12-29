@@ -22,9 +22,6 @@ def alamat_kelola(tab: str) -> dict[str, str]:
     return {**parameter_unit(), KUNCI_TAB: tab}
 
 
-# ---------- Data SK ----------
-
-
 def kartu_data_sk(sk: HasilBacaSk) -> None:
     """Data SK hasil bacaan yang masih bisa diperbaiki staf sebelum disimpan."""
     with st.container(key="kartu-bayangan-data-sk"):
@@ -60,9 +57,6 @@ def kartu_data_sk(sk: HasilBacaSk) -> None:
 
 def _pilihan(label: str, opsi: list[str], terpilih: str, **pilihan) -> None:
     st.selectbox(label, opsi, opsi.index(terpilih), filter_mode=None, **pilihan)
-
-
-# ---------- Baris kegiatan ----------
 
 
 def _pilihan_ketua() -> dict[str, str]:
@@ -180,7 +174,7 @@ def aksi_simpan(jumlah: int) -> None:
             teks(
                 'Baris yang dicentang disimpan sebagai kegiatan dengan sumber "Dokumen" dan '
                 "tertaut ke SK ini. Prodi dan research group kegiatan mengikuti ketua pada tahun "
-                "2026. Judul contoh.",
+                "2026.",
                 "t-kecil redup",
             )
         )

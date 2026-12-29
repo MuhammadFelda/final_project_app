@@ -79,8 +79,8 @@ def tampilkan() -> None:
     )
     tampil(
         teks(
-            "Nama file dan nomor SK contoh untuk prototipe. Kegiatan dari SK tercatat dengan "
-            'sumber "Dokumen" dan tertaut ke SK-nya.',
+            'Kegiatan dari SK tercatat dengan sumber "Dokumen" dan tertaut langsung ke dokumen '
+            "SK terkait.",
             "t-kecil redup",
         )
     )
@@ -99,7 +99,7 @@ def _kartu_unggah() -> None:
                     "tercatat dua kali.",
                 ],
                 jenis="pdf",
-                nama_ikon="unduh",
+                nama_ikon="unggah",
                 ukuran_ikon=24,
                 beberapa=True,
             )

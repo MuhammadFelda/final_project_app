@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
+TAHUN_TARGET = 2029
+"""Tahun target RIPI."""
+
 
 class Sumber(StrEnum):
     PUBLIKASI_HKI = "Publikasi & HKI"

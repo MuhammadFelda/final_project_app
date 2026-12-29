@@ -1,44 +1,42 @@
 """Tab Research group."""
 
-from markupsafe import Markup
-
-from final_project_app.bagian.publikasi_hki.umum import kepala_daftar, tabel_daftar
-from final_project_app.data.luaran import ambil_research_group
-from final_project_app.domain.luaran import FilterLuaran
-from final_project_app.komponen.html import tampil
+from final_project_app.bagian.kegiatan_luaran import (
+    cari_teks,
+    kartu_daftar,
+    kartu_per_tahun,
+    kartu_saringan,
+)
+from final_project_app.grafik.per_tahun import Seri
 from final_project_app.komponen.tabel import Kolom
-from final_project_app.komponen.umum import baris_kpi, daftar_bar
-from final_project_app.util.format import format_persen
+from final_project_app.komponen.umum import baris_kpi
+from final_project_app.publikasi_hki.data import ambil_research_group
+from final_project_app.warna import BIRU
 
 KOLOM = [
-    Kolom("No", 60, lambda rg: rg.no),
-    Kolom("Nama research group", 358, lambda rg: rg.nama),
-    Kolom("Fokus", 260, lambda rg: rg.fokus),
-    Kolom("Dasar", 220, lambda rg: rg.dasar),
-    Kolom("Status", 140, lambda rg: rg.status),
+    Kolom("No", 48, lambda rg: rg.no),
+    Kolom("Nama research group", 700, lambda rg: rg.nama, kelas="sedang"),
+    Kolom("Tahun berdiri", 148, lambda rg: rg.tahun_berdiri, rata="kanan"),
 ]
-LEBAR_BAR_PENUH = 648 / 900
 
 
-def tampilkan(saringan: FilterLuaran) -> None:
+def tampilkan() -> None:
     data = ambil_research_group()
-    hasil = [rg for rg in data.daftar if saringan.cocok_teks(rg.nama, rg.fokus)]
-
     baris_kpi(data.kpi)
-    tampil(
-        Markup(
-            '<section class="kartu kartu-lembut kartu-bayangan j16"><h2 class="t-h3">'
-            "AR9 · Research group berpublikasi bereputasi per tahun</h2>{}</section>"
-        ).format(
-            daftar_bar(
-                (
-                    (str(tahun), nilai / 100, format_persen(nilai))
-                    for tahun, nilai in data.capaian_ar9
-                ),
-                LEBAR_BAR_PENUH,
-            )
-        )
+    kartu_per_tahun(
+        "ar9",
+        "Research group berpublikasi bereputasi per tahun (AR9)",
+        [Seri("AR9", BIRU, data.ar9_per_tahun)],
+        "Research group dan AR9 hanya dihitung di tingkat institusi.",
+        persen=True,
     )
-    total = len(data.daftar)
-    kepala_daftar(f"{total} research group")
-    tabel_daftar(KOLOM, hasil, total, "AR9 hanya dihitung di tingkat institusi", tinggi=264)
+    with kartu_saringan("research-group"):
+        kata_kunci = cari_teks("Cari nama research group", "research-group")
+    kunci = kata_kunci.strip().lower()
+    kartu_daftar(
+        "research-group",
+        "research group",
+        KOLOM,
+        [rg for rg in data.daftar if kunci in rg.nama.lower()],
+        kunci,
+        "Daftar research group aktif yang tercatat pada SK tahun terakhir.",
+    )

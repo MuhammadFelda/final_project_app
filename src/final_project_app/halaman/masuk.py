@@ -6,14 +6,15 @@ from markupsafe import Markup
 from final_project_app import rute
 from final_project_app.komponen.html import tampil, teks
 from final_project_app.komponen.tombol import tombol_formulir
+from final_project_app.komponen.umum import logo_pens
 
 with st.container(key="isian-kecil-masuk"), st.form("masuk", border=False):
     tampil(
         Markup(
-            '<div class="merek-masuk"><span class="t-13 tebal">PENS</span><div class="tumpuk j2">'
-            '<p class="t-14 semi">Dashboard Kinerja Publikasi &amp; HKI</p>'
+            '<div class="merek-masuk">{}<div class="tumpuk j2">'
+            '<p class="t-14 semi">Dashboard Kinerja Penelitian, Pengabdian, Publikasi &amp; HKI</p>'
             '<p class="t-12 redup">Politeknik Elektronika Negeri Surabaya</p></div></div>'
-        )
+        ).format(logo_pens())
     )
     tampil(
         Markup(
@@ -27,9 +28,9 @@ with st.container(key="isian-kecil-masuk"), st.form("masuk", border=False):
         "Kata sandi staf P3M",
         type="password",
         key="kata-sandi",
-        placeholder="••••••••",
+        placeholder="Masukkan kata sandi",
         autocomplete="current-password",
     )
     if tombol_formulir("Masuk", "masuk", width="stretch"):
         st.switch_page(rute.BERANDA.berkas)
-    tampil(teks("Versi demo: tombol Masuk langsung membuka Beranda.", "t-12 redup"))
+    tampil(teks("Gunakan kata sandi staf P3M untuk mengakses dashboard.", "t-12 redup"))

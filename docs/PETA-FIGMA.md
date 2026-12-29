@@ -13,7 +13,6 @@ Sumber: [Dashboard Kinerja Publikasi & HKI PENS](https://www.figma.com/design/u8
 | 04 Publikasi                  | `/publikasi-hki`                         | `bagian/publikasi_hki/publikasi.py`         |
 | 04 HKI                        | tab di `/publikasi-hki`                  | `bagian/publikasi_hki/hki.py`               |
 | 04 Research group             | tab di `/publikasi-hki`                  | `bagian/publikasi_hki/research_group.py`    |
-| 05 Ekspor laporan             | `/ekspor`                                | `halaman/ekspor.py`                         |
 | 06 Metode Publikasi & HKI     | `/metode`                                | `bagian/metode/publikasi_hki.py`            |
 | 06 Metode Penelitian          | tab di `/metode`                         | `bagian/metode/penelitian_pengabdian.py`    |
 | 06 Data bersama               | tab di `/metode`                         | `bagian/metode/data_bersama.py`             |
@@ -28,7 +27,7 @@ Sumber: [Dashboard Kinerja Publikasi & HKI PENS](https://www.figma.com/design/u8
 
 ## Hasil pencocokan
 
-Setiap layar dibandingkan dengan gambar ekspor Figma piksel demi piksel pada lebar 1440 px, dengan toleransi geseran 1 px. Di hampir semua layar, piksel yang berbeda tidak sampai 0,5%. Pengecualiannya Indikator RIPI (2,2%, dan 2,7% saat tabelnya dibuka), karena sebagian kartunya sengaja dibuat lebih tinggi, serta Publikasi (2,6%) dan HKI (1,5%), karena angka dan isi tabelnya memakai data asli.
+Setiap layar dibandingkan dengan gambar ekspor Figma piksel demi piksel pada lebar 1440 px, dengan toleransi geseran 1 px. Selisihnya di bawah 1% di semua layar, kecuali layar yang isinya sengaja diubah seperti ditulis di bawah.
 
 Tampilan paling sesuai di layar selebar 1440 px atau lebih. Di bawah sekitar 1200 px, beberapa kartu menyempit dan sebagian teksnya terpotong.
 
@@ -47,7 +46,22 @@ Selisih sekitar 1 px pada teks berasal dari cara browser dan Figma membulatkan p
 - **Indikator RIPI:** angka di dalam lingkaran capaian diletakkan tepat di tengah.
 - **Indikator RIPI, departemen:** pemilih unit menampilkan departemen yang dipilih dan pilihan program studi. Di Figma tertulis "Semua (institusi)".
 - **Perbandingan, program studi:** ada pilihan departemen, supaya departemen selain DTIK juga bisa dilihat.
-- **Publikasi:** label sumbu dan angka di atas batang diratakan ke tengah batang.
+- **Perbandingan:** nama unit di kolom kiri, angka di kolom kanan, dan satu garis target untuk semua batang. Skalanya 0–100%, warnanya menurut status dengan tanda centang atau silang, dan jumlah dosen aktif ditulis di bawah nama unit.
+- **Kegiatan dan Publikasi & HKI:** memakai susunan yang sama: empat kartu angka, grafik per tahun, saringan, lalu daftar. Di Figma urutan dan gaya tabelnya berbeda, dan grafik Kegiatan tersembunyi.
+- **Semua halaman:** tulisan PENS di menu dan halaman masuk diganti logo PENS, kelompok menu terakhir bernama "Data", dan kaki menu berisi tahun dan nama dashboard.
+- **Semua halaman:** menu kiri bisa diciutkan menjadi deretan ikon lewat tombol di samping logo. Pilihannya bertahan selama tab browser tidak dimuat ulang. Kegiatan dan Perbandingan unit diberi ikon berbeda, karena di Figma keduanya sama.
+- **Unduhan:** halaman Ekspor laporan serta semua tombol unduh Excel, CSV, dan PDF dihilangkan.
+- **Semua halaman:** nama dashboard dilengkapi menjadi Penelitian, Pengabdian, Publikasi & HKI. Di Figma penelitian dan pengabdian belum disebut lengkap.
+- **Beranda:** proyeksi indikator menjadi isi utama, satu grafik garis untuk setiap modul. Data nyata digambar melengkung, proyeksinya garis putus-putus yang lurus antartitik supaya tidak memberi kesan pola yang tidak ada di model. Rentang keyakinan tampil saat satu indikator ditekan. Di Figma ada dua daftar status di bawah grafik jumlah per tahun, padahal proyeksi adalah hasil utama kedua model.
+- **Beranda:** tautan kedua modul sama bentuknya dan sama tujuannya, yaitu Indikator RIPI yang sudah disaring menurut modulnya. Di Figma yang satu menuju Detail & proyeksi.
+- **Beranda:** grafik kegiatan dan luaran dipindah ke paling bawah dan memakai empat garis. Penelitian dan Pengabdian bernuansa biru dengan garis penuh, Publikasi dan HKI bernuansa cokelat dengan garis putus-putus. Di Figma Penelitian dan Pengabdian digabung menjadi satu garis, sehingga tidak setingkat dengan Publikasi dan HKI.
+- **Detail & proyeksi:** kalimat penjelas AR5 disusun dari angkanya seperti indikator lain, supaya tetap benar setelah datanya diganti.
+- **Beranda dan Kegiatan:** pemilih unit dihilangkan, karena isinya selalu tingkat institusi.
+- **Publikasi & HKI:** kartu, grafik, dan tabel mengikuti unit yang dipilih. Tabel dimuat 50 baris, lalu bisa ditambah. Jumlah data ditulis di judul daftar, tidak di nama tab, supaya tab yang terbuka tidak berpindah saat unit diganti.
+- **Kolom pencarian:** memakai ikon kaca pembesar. Di Figma sebagian memakai panah seperti menu pilihan.
+- **Halaman masuk:** kolom kata sandi berisi petunjuk, bukan titik-titik yang terlihat seperti sudah terisi.
+- **Dosen & prodi:** baris NIDN dan NIP diganti jabatan, karena keduanya tidak dimuat.
+- **Data bersama:** nama aturan di log pembersihan mengikuti keluaran notebook apa adanya.
 
 ## Angka yang berbeda dari Figma
 
@@ -59,12 +73,14 @@ Angka di Figma adalah contoh saat desain dibuat. Dashboard menghitungnya dari ba
 | Seminar / prosiding        | 1.098                | 1.026                | Mengikuti definisi di notebook AR3                                        |
 | Publikasi lainnya          | 2.034                | 2.280                | Sisa dari dua golongan di atas                                            |
 | Tertaut ke dosen           | 87% dan 92%          | 95% dan 95%          | Memakai hasil pemadanan nama terbaru di dataset                           |
-| Data dasar per departemen  | publikasi DTIK 1.075 | publikasi DTIK 1.195 | Dihitung dari tautan dosen dan unit di basis data                         |
+| Data dasar per departemen  | publikasi DTIK 1.075 | mengikuti data       | Dihitung dari tautan dosen dan departemen di basis data                   |
+| Angka departemen dan prodi | dari hasil lama      | mengikuti data       | Dihitung ulang dari data bersih terbaru, sama dengan hasil di skripsi     |
+| Tanggal data               | 8 Des 2026           | mengikuti data       | Tanggal notebook terakhir menulis hasil model                             |
+| Dosen aktif per tahun      | 198–239              | 196–239              | Tahun 2021 ada 196 dosen aktif                                            |
 
-## Yang belum berfungsi
+## Pengembangan berikutnya
 
-- Tabel Publikasi dan HKI menampilkan 200 baris pertama. Sisanya ditemukan lewat pencarian dan rentang tahun.
-- Halaman masuk belum memeriksa kata sandi.
-- Tombol unduh dan simpan baru menampilkan pesan. Belum ada file yang dibuat dan belum ada data yang disimpan.
-- Beberapa tombol di Kelola data, seperti "Tambah dosen" dan "Buka PDF", belum punya layar lanjutan di Figma, jadi belum melakukan apa pun.
-- Pilihan unit baru mengubah angka di halaman indikator, detail, dan perbandingan. Halaman lain masih menampilkan angka institusi.
+- Ekspor laporan ke Excel dan PDF.
+- Pemeriksaan kata sandi di halaman masuk.
+- Penyimpanan perubahan di Kegiatan dan Kelola data, termasuk tombol "Tambah dosen" dan "Buka PDF".
+- Data asli untuk Penelitian & Pengabdian dan Kelola data, lalu pilihan unit di halaman Kegiatan.

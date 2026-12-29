@@ -4,10 +4,7 @@ import streamlit as st
 
 _KUNCI = "pesan-tertunda"
 
-UNDUH_EXCEL = "File Excel berhasil diunduh"
-UNDUH_CSV = "File CSV berhasil diunduh"
-BELUM_TERSEDIA = "Tombol ini aktif setelah data asli tersambung"
-UNDUH_PDF = "Laporan PDF berhasil dibuat dan diunduh"
+BELUM_TERSEDIA = "Fitur ini belum tersedia"
 
 
 def tunda_pesan(isi: str) -> None:

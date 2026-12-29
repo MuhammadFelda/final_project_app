@@ -1,4 +1,4 @@
-"""Menu kiri."""
+"""Menu kiri. Bisa diciutkan menjadi deretan ikon supaya isi halaman lebih lebar."""
 
 import streamlit as st
 from markupsafe import Markup
@@ -6,41 +6,49 @@ from markupsafe import Markup
 from final_project_app import rute
 from final_project_app.kerangka.unit import parameter_unit
 from final_project_app.komponen.html import tampil
+from final_project_app.komponen.umum import logo_pens
 
 _MENU = {
     None: [("Beranda", "beranda", rute.BERANDA)],
     "Kegiatan & luaran": [
-        ("Kegiatan Penelitian & Pengabdian", "cari", rute.KEGIATAN),
+        ("Kegiatan Penelitian & Pengabdian", "daftar", rute.KEGIATAN),
         ("Publikasi & HKI", "buku", rute.PUBLIKASI_HKI),
     ],
     "Capaian indikator": [
         ("Indikator RIPI", "target", rute.INDIKATOR),
         ("Detail & proyeksi", "tren", rute.DETAIL),
-        ("Perbandingan unit", "cari", rute.PERBANDINGAN),
+        ("Perbandingan unit", "banding", rute.PERBANDINGAN),
     ],
-    "Laporan & data": [
-        ("Ekspor laporan", "unduh", rute.EKSPOR),
+    "Data": [
         ("Metode & data", "lampu", rute.METODE),
         ("Kelola data", "kalender", rute.KELOLA_DATA),
     ],
 }
 
+_CIUT = "menu_ciut"
+
 _MEREK = Markup(
-    '<div class="merek"><span class="merek-logo t-11 tebal">PENS</span>'
+    '<div class="merek {}">{}'
     '<div class="tumpuk j2"><span class="t-h3">Dashboard Kinerja</span>'
-    '<span class="t-kecil">Penelitian, Publikasi &amp; HKI · PENS</span></div></div>'
+    '<span class="t-kecil">Penelitian, Pengabdian, Publikasi &amp; HKI · PENS</span></div></div>'
 )
-_KAKI = Markup(
-    '<p class="t-kecil">Sumber data: SINTA &amp; P3M PENS<br>'
-    "Proyek Akhir D4 Teknik Informatika 2026</p>"
-)
+_KAKI = Markup('<p class="t-kecil">© 2026 Dashboard Kinerja PENS</p>')
+
+
+def _ubah_lebar() -> None:
+    st.session_state[_CIUT] = not st.session_state.get(_CIUT, False)
 
 
 def menu_kiri(aktif: rute.Rute) -> None:
     # Halaman tinjau SK adalah bagian dari Kelola data.
     aktif = rute.KELOLA_DATA if aktif == rute.TINJAU_SK else aktif
+    ciut = st.session_state.get(_CIUT, False)
     with st.sidebar:
-        tampil(_MEREK)
+        with st.container(key="menu-kepala", horizontal=True, wrap=False):
+            tampil(_MEREK.format("merek-ciut" if ciut else "", logo_pens()))
+            st.button(
+                "Lebarkan menu" if ciut else "Ciutkan menu", key="lebar-menu", on_click=_ubah_lebar
+            )
         for nomor, (judul, isi) in enumerate(_MENU.items()):
             with st.container(key=f"menu-grup-{nomor}"):
                 if judul:

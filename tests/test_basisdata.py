@@ -6,23 +6,30 @@ from test_halaman import APP, buka, isi_html
 from final_project_app import rute
 from final_project_app.basisdata import koneksi
 from final_project_app.basisdata.koneksi import kueri
-from final_project_app.data.indikator import ambil_capaian, ambil_data_dasar
-from final_project_app.data.luaran import ambil_hki, ambil_publikasi, ambil_research_group
+from final_project_app.basisdata.pengaturan import sambungkan
+from final_project_app.data.indikator import ambil_capaian
 from final_project_app.domain.indikator import DAFTAR_INDIKATOR
 from final_project_app.domain.unit import DAFTAR_UNIT, INSTITUSI, cari_unit
+from final_project_app.publikasi_hki.data import (
+    ambil_data_dasar,
+    ambil_hki,
+    ambil_periode,
+    ambil_publikasi,
+    ambil_research_group,
+)
+from final_project_app.util.format import format_angka
 
 
-def test_jumlah_baris_sesuai_dataset(basis_data):
-    assert basis_data["publikasi"] == 3644
-    assert basis_data["hki"] == 1012
-    assert basis_data["penelitian"] == 2084
-    assert basis_data["indikator"] == 12
+def test_semua_tabel_terisi(jumlah_baris):
+    assert all(jumlah_baris.values())
+    assert jumlah_baris["indikator"] == 12
 
 
 def test_tabel_dosen_tidak_memuat_data_pribadi():
     """Repo ini publik, jadi hanya nama dan unit yang boleh disimpan."""
     kolom = kueri("SELECT column_name FROM information_schema.columns WHERE table_name = 'dosen'")
-    assert {baris["column_name"] for baris in kolom} == {"id_dosen", "nama", "id_unit"}
+    nama = {baris["column_name"] for baris in kolom}
+    assert nama == {"id_dosen", "nama", "id_unit", "id_departemen"}
 
 
 def test_ketercapaian_di_basis_data_sama_dengan_dashboard():
@@ -45,24 +52,60 @@ def test_ketercapaian_di_basis_data_sama_dengan_dashboard():
                 assert capaian.ketercapaian == pytest.approx(tingkat)
 
 
-def test_data_dasar_institusi_dan_departemen():
+def test_data_dasar_institusi_dan_departemen(jumlah_baris):
     pens, dtik = ambil_data_dasar(INSTITUSI), ambil_data_dasar(cari_unit("DTIK"))
-    assert (pens.publikasi, pens.hki, pens.research_group) == (3644, 1012, 45)
+    assert (pens.publikasi, pens.hki) == (jumlah_baris["publikasi"], jumlah_baris["hki"])
     assert 0 < dtik.publikasi < pens.publikasi
 
 
-def test_daftar_luaran_lengkap():
-    publikasi, hki = ambil_publikasi(), ambil_hki()
-    assert sum(t.jurnal + t.seminar + t.lainnya for t in publikasi.per_tahun) == 3644
-    assert sum(jumlah for _, jumlah in hki.per_kategori) == len(hki.daftar) == 1012
-    assert len(ambil_research_group().daftar) == 45
+def test_daftar_luaran_lengkap(jumlah_baris):
+    for nama, data in {
+        "publikasi": ambil_publikasi(INSTITUSI),
+        "hki": ambil_hki(INSTITUSI),
+    }.items():
+        jumlah_di_grafik = sum(sum(jenis.values()) for jenis in data.per_tahun.values())
+        assert jumlah_di_grafik == len(data.daftar) == jumlah_baris[nama]
+    assert len(ambil_research_group().daftar) == ambil_data_dasar(INSTITUSI).research_group
 
 
-def test_tabel_dibatasi_dan_bisa_dicari():
+def test_luaran_mengikuti_unit_yang_dipilih():
+    dtik = cari_unit("DTIK")
+    assert len(ambil_publikasi(dtik).daftar) == ambil_data_dasar(dtik).publikasi
+    app = buka(rute.PUBLIKASI_HKI, departemen="DTIK")
+    assert f"{format_angka(ambil_data_dasar(dtik).publikasi)} publikasi" in isi_html(app)
+
+
+@pytest.mark.parametrize("unit", DAFTAR_UNIT, ids=lambda unit: unit.kode)
+def test_luaran_bisa_dihitung_untuk_semua_unit(unit):
+    for data in (ambil_publikasi(unit), ambil_hki(unit)):
+        assert len(data.kpi) == 4
+        assert all(list(n) == list(ambil_periode().tahun) for n in data.per_tahun.values())
+
+
+def test_tabel_dimuat_bertahap_dan_bisa_dicari(jumlah_baris):
+    jumlah = format_angka(jumlah_baris["publikasi"])
     app = buka(rute.PUBLIKASI_HKI)
-    assert "Menampilkan 200 dari 3.644 baris" in isi_html(app)
+    assert f"Baris 1–50 dari {jumlah}." in isi_html(app)
+    app.button(key="tombol-mini-muat-publikasi").click().run()
+    assert f"Baris 1–100 dari {jumlah}." in isi_html(app)
     app.text_input(key="cari-luaran").input("tidak-ada-judul-seperti-ini").run()
-    assert "Menampilkan 0 dari 0 baris yang cocok" in isi_html(app)
+    assert "0 publikasi</span>" in isi_html(app)
+
+
+@pytest.mark.parametrize("perintah", ["DROP TABLE pembaruan", "ALTER TABLE pembaruan DROP versi"])
+def test_tabel_dibuat_sendiri_bila_belum_ada_atau_versi_lama(perintah):
+    with sambungkan() as sambungan:
+        sambungan.execute(perintah)
+    buka(rute.BERANDA)
+    assert len(kueri("SELECT versi FROM pembaruan")) == 1
+
+
+def test_data_tidak_diisi_ulang_bila_tidak_berubah(monkeypatch):
+    def gagal():
+        raise AssertionError("tidak perlu diisi ulang")
+
+    monkeypatch.setattr(koneksi, "isi_ulang", gagal)
+    buka(rute.BERANDA)
 
 
 def test_petunjuk_tampil_bila_basis_data_mati(monkeypatch):

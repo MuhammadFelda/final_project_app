@@ -1,7 +1,6 @@
 /* Warna, ukuran teks, dan bayangan dari Figma (halaman "Design System"). */
 :root {
   --white: #ffffff;
-  --primer-900: #0e2f52;
   --primer-800: #0f3459;
   --primer: #144272;
   --primer-terang: #1e4e8c;
@@ -11,12 +10,6 @@
   --primer-50: #f1f5fa;
   --info-50: #e8eff9;
   --aksen: #eab308;
-  --aksen-700: #a16207;
-  --aksen-100: #fef9c3;
-  --grafik-biru: #2b63b0;
-  --grafik-amber: #ca8a04;
-  --grafik-amber-pudar: rgb(202 138 4 / 0.3);
-  --grafik-abu: #94a3b8;
   --teks: #1e293b;
   --teks-sekunder: #64748b;
   --garis: #cbd5e1;
@@ -26,9 +19,7 @@
   --sukses-700: #047857;
   --sukses-100: #d1fae5;
   --sukses-50: #ecfdf5;
-  --bahaya: #ef4444;
   --bahaya-700: #b91c1c;
-  --bahaya-100: #fee2e2;
   --bahaya-50: #fef2f2;
   --peringatan: #f59e0b;
   --peringatan-700: #b45309;
@@ -82,18 +73,6 @@
   line-height: 20px;
 }
 
-.t-sel {
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.t-kepala-tabel {
-  font-size: 13px;
-  line-height: 18px;
-  letter-spacing: 0.01em;
-  font-weight: 600;
-}
-
 .t-label {
   font-size: 12px;
   line-height: 16px;
@@ -136,11 +115,6 @@
 .t-16 {
   font-size: 16px;
   line-height: 20px;
-}
-
-.t-18 {
-  font-size: 18px;
-  line-height: 23px;
 }
 
 .t-20 {

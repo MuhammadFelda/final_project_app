@@ -16,6 +16,16 @@
   padding: 20px 40px 24px;
 }
 
+/* Tawaran bawaan Streamlit untuk memasang alat bantunya menutupi bilah atas. */
+[data-testid="stSkillsNudge"] {
+  display: none;
+}
+
+/* Klik di area isi memunculkan garis abu-abu bawaan Streamlit di sekeliling halaman. */
+.stMain:focus-visible::before {
+  content: none !important;
+}
+
 .stMainBlockContainer > .stVerticalBlock {
   gap: 24px;
 }
@@ -38,7 +48,7 @@
   max-width: 288px;
 }
 
-/* Menu selalu terbuka di layar lebar. Tombol buka-tutup hanya ada di layar sempit. */
+/* Tombol buka-tutup bawaan Streamlit hanya dipakai di layar sempit. */
 @media (min-width: 768px) {
   .stSidebar {
     transform: none !important;
@@ -80,6 +90,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-height: 46px;
   white-space: nowrap;
 }
 
@@ -87,16 +98,14 @@
   color: var(--white);
 }
 
-.merek-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.logo-pens {
   flex-shrink: 0;
   width: 44px;
   height: 44px;
+  padding: 4px;
   border-radius: 12px;
   background: var(--white);
-  color: var(--primer);
+  object-fit: contain;
 }
 
 .stVerticalBlock[class*="st-key-menu-grup"] {
@@ -149,6 +158,40 @@
   color: var(--white);
 }
 
+/* Tombol pengatur lebar menu hanya berupa ikon. Namanya muncul seperti nama menu yang diciutkan. */
+.st-key-menu-kepala {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.st-key-lebar-menu button {
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--primer-200);
+}
+
+.st-key-lebar-menu button > div {
+  flex: none;
+  width: auto;
+}
+
+.st-key-lebar-menu button:hover {
+  background: var(--primer-800);
+  color: var(--white);
+}
+
+@media (max-width: 767.98px) {
+  .st-key-lebar-menu {
+    display: none;
+  }
+}
+
 /* Garis kuning penanda halaman aktif. */
 [class*="st-key-menu-aktif"] a::before,
 [class*="st-key-menu-biasa"] a::before {
@@ -162,6 +205,75 @@
 
 [class*="st-key-menu-aktif"] a::before {
   background: var(--aksen);
+}
+
+/* Menu yang diciutkan: hanya ikon, nama menu muncul saat kursor diam di atasnya. */
+@media (min-width: 768px) {
+  .merek {
+    align-items: flex-start;
+    white-space: normal;
+  }
+
+  .stSidebar:has(.merek-ciut) {
+    width: 76px !important;
+    min-width: 76px;
+  }
+
+  .merek-ciut .tumpuk,
+  .stSidebar:has(.merek-ciut) .st-key-menu-kaki .stHtml {
+    display: none;
+  }
+
+  .stSidebar:has(.merek-ciut) .st-key-menu-kepala {
+    flex-direction: column;
+  }
+
+  /* Judul kelompok menjadi garis pemisah. */
+  .stSidebar:has(.merek-ciut) .menu-judul {
+    height: 1px;
+    margin: 0 8px 14px;
+    overflow: hidden;
+    background: var(--primer-terang);
+    color: transparent;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a {
+    position: relative;
+    justify-content: center;
+    gap: 0;
+    padding: 11px 0;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a::before {
+    position: absolute;
+    left: 4px;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a p,
+  .st-key-lebar-menu button p {
+    position: fixed;
+    left: 84px;
+    margin-top: -16px;
+    padding: 4px 12px;
+    border-radius: 8px;
+    background: var(--teks);
+    box-shadow: var(--bayangan-tooltip);
+    color: var(--white);
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stSidebar:not(:has(.merek-ciut)) .st-key-lebar-menu button p {
+    left: 296px;
+  }
+
+  .stSidebar:has(.merek-ciut) .stPageLink a:is(:hover, :focus-visible) p,
+  .st-key-lebar-menu button:is(:hover, :focus-visible) p {
+    opacity: 1;
+    transition: opacity 0.15s 0.4s;
+  }
 }
 
 /* ---------- Bilah atas ---------- */

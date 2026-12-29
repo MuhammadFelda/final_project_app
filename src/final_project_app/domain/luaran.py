@@ -4,8 +4,6 @@ from dataclasses import dataclass
 
 from final_project_app.domain.kpi import Kpi
 
-TAHUN_AWAL, TAHUN_AKHIR = 2020, 2025
-
 
 @dataclass(frozen=True)
 class Publikasi:
@@ -20,17 +18,10 @@ class Publikasi:
 
 
 @dataclass(frozen=True)
-class PublikasiTahunan:
-    tahun: int
-    jurnal: int
-    seminar: int
-    lainnya: int
-
-
-@dataclass(frozen=True)
 class DataPublikasi:
     kpi: list[Kpi]
-    per_tahun: list[PublikasiTahunan]
+    per_tahun: dict[str, dict[int, int]]
+    """Banyaknya publikasi tiap jenis setiap tahun."""
     daftar: list[Publikasi]
 
 
@@ -49,7 +40,8 @@ class Hki:
 @dataclass(frozen=True)
 class DataHki:
     kpi: list[Kpi]
-    per_kategori: list[tuple[str, int]]
+    per_tahun: dict[str, dict[int, int]]
+    """Banyaknya HKI tiap jenis setiap tahun."""
     daftar: list[Hki]
 
 
@@ -57,26 +49,24 @@ class DataHki:
 class ResearchGroup:
     no: int
     nama: str
-    fokus: str
-    dasar: str
-    status: str
+    tahun_berdiri: int
 
 
 @dataclass(frozen=True)
 class DataResearchGroup:
     kpi: list[Kpi]
-    capaian_ar9: list[tuple[int, float]]
-    """Tahun dan nilai AR9 dalam persen."""
+    ar9_per_tahun: dict[int, float]
+    """Nilai AR9 dalam persen."""
     daftar: list[ResearchGroup]
 
 
 @dataclass(frozen=True)
 class FilterLuaran:
-    """Dipakai bersama oleh ketiga tab di halaman Publikasi & HKI."""
+    """Dipakai bersama oleh tab Publikasi dan tab HKI."""
 
-    kata_kunci: str = ""
-    tahun_awal: int = TAHUN_AWAL
-    tahun_akhir: int = TAHUN_AKHIR
+    kata_kunci: str
+    tahun_awal: int
+    tahun_akhir: int
 
     def cocok_teks(self, *teks: str) -> bool:
         kunci = self.kata_kunci.strip().lower()

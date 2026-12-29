@@ -2,6 +2,7 @@
 -- Kolom yang ditandai "tambahan" tidak ada di Tabel 3.3, tetapi dibutuhkan tampilan.
 
 DROP TABLE IF EXISTS
+    pembaruan, log_pembersihan,
     ketercapaian, proyeksi, model, nilai_indikator, indikator,
     anggota_rg, research_group,
     penelitian_dosen, penelitian, hki_dosen, hki, publikasi_dosen, publikasi,
@@ -19,9 +20,10 @@ CREATE TABLE unit (
 );
 
 CREATE TABLE dosen (
-    id_dosen integer PRIMARY KEY,
-    nama     varchar(100) NOT NULL,
-    id_unit  integer NOT NULL REFERENCES unit
+    id_dosen      integer PRIMARY KEY,
+    nama          varchar(100) NOT NULL,
+    id_unit       integer NOT NULL REFERENCES unit,
+    id_departemen integer REFERENCES unit  -- tambahan: bisa berbeda dari induk prodinya
 );
 
 CREATE TABLE dosen_tahunan (
@@ -87,7 +89,7 @@ CREATE TABLE anggota_rg (
     PRIMARY KEY (id_rg, id_dosen)
 );
 
--- Indikator dan hasil regresi
+-- Indikator dan hasil model
 
 CREATE TABLE indikator (
     id_indikator integer PRIMARY KEY,
@@ -110,9 +112,10 @@ CREATE TABLE model (
     id_indikator integer REFERENCES indikator,
     id_unit      integer REFERENCES unit,
     slope        double precision NOT NULL,
-    intercept    double precision NOT NULL,  -- nilai garis regresi pada tahun 2020
+    intercept    double precision NOT NULL,  -- nilai garis regresi pada tahun pertama
     mae          double precision NOT NULL,
     rmse         double precision NOT NULL,
+    r2           double precision NOT NULL,  -- tambahan
     PRIMARY KEY (id_indikator, id_unit)
 );
 
@@ -135,4 +138,19 @@ CREATE TABLE ketercapaian (
     persen_ketercapaian double precision NOT NULL,
     status              varchar(20) NOT NULL,
     PRIMARY KEY (id_indikator, id_unit, tahun)
+);
+
+-- Tabel tambahan: asal data yang sedang ditampilkan
+
+CREATE TABLE log_pembersihan (
+    urutan  integer PRIMARY KEY,
+    data    varchar(20) NOT NULL,
+    aturan  text NOT NULL,
+    sebelum integer NOT NULL,
+    sesudah integer NOT NULL
+);
+
+CREATE TABLE pembaruan (
+    tanggal_data date NOT NULL,  -- tanggal notebook terakhir menulis hasil model
+    versi        char(64)  -- dibandingkan dengan isi CSV, supaya data baru dikenali
 );

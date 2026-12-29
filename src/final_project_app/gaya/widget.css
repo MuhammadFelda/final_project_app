@@ -11,9 +11,18 @@
   --gambar-tebal: var(--ikon-tebal-beranda);
 }
 
-[class*="-ikon-cari-"] {
-  --gambar: var(--ikon-cari);
-  --gambar-tebal: var(--ikon-tebal-cari);
+[class*="-ikon-daftar-"] {
+  --gambar: var(--ikon-daftar);
+  --gambar-tebal: var(--ikon-tebal-daftar);
+}
+
+[class*="-ikon-banding-"] {
+  --gambar: var(--ikon-banding);
+  --gambar-tebal: var(--ikon-tebal-banding);
+}
+
+.st-key-lebar-menu {
+  --gambar-tebal: var(--ikon-tebal-menu-samping);
 }
 
 [class*="-ikon-buku-"] {
@@ -31,11 +40,6 @@
   --gambar-tebal: var(--ikon-tebal-tren);
 }
 
-[class*="-ikon-unduh-"] {
-  --gambar: var(--ikon-unduh);
-  --gambar-tebal: var(--ikon-tebal-unduh);
-}
-
 [class*="-ikon-lampu-"] {
   --gambar: var(--ikon-lampu);
   --gambar-tebal: var(--ikon-tebal-lampu);
@@ -48,12 +52,12 @@
 
 [class*="st-key-menu-aktif"] a::after,
 [class*="st-key-menu-biasa"] a::after,
+.st-key-lebar-menu button::before,
 [class*="st-key-tombol"][class*="-ikon-"] button::before,
 .st-key-isi-menu-pengguna a::before,
 .stSelectbox [role="group"]::after,
-[class*="st-key-panah"] [data-testid="stTextInputRootElement"]::after,
 .st-key-menu-pengguna button::after,
-.st-key-cari-luaran [data-testid="stTextInputRootElement"]::before,
+[class*="st-key-cari-"] [data-testid="stTextInputRootElement"]::before,
 .stExpander summary::before {
   content: "";
   flex-shrink: 0;
@@ -64,7 +68,8 @@
 }
 
 [class*="st-key-menu-aktif"] a::after,
-[class*="st-key-menu-biasa"] a::after {
+[class*="st-key-menu-biasa"] a::after,
+.st-key-lebar-menu button::before {
   --gambar: var(--gambar-tebal);
   order: -1;
   width: 18px;
@@ -277,11 +282,11 @@
 }
 
 /* Ikon kaca pembesar pada kolom pencarian. */
-.st-key-cari-luaran [data-testid="stTextInputRootElement"] {
+[class*="st-key-cari-"] [data-testid="stTextInputRootElement"] {
   gap: 8px;
 }
 
-.st-key-cari-luaran [data-testid="stTextInputRootElement"]::before {
+[class*="st-key-cari-"] [data-testid="stTextInputRootElement"]::before {
   --gambar: var(--ikon-cari-kolom);
   color: var(--teks-sekunder);
 }
@@ -304,17 +309,6 @@
   color: var(--teks-sekunder);
 }
 
-[class*="st-key-panah"] [data-testid="stTextInputRootElement"] {
-  gap: 8px;
-}
-
-[class*="st-key-panah"] [data-testid="stTextInputRootElement"]::after {
-  --gambar: var(--ikon-chevron-bawah);
-  color: var(--teks-sekunder);
-}
-
-[class*="isian-kecil"] .stTextInput[class*="st-key-panah"] [data-testid="stTextInputRootElement"]::after,
-[class*="isian-kecil"] [class*="st-key-panah"] [data-testid="stTextInputRootElement"]::after,
 [class*="isian-kecil"] .stSelectbox [role="group"]::after {
   width: 0;
   height: 0;
@@ -477,11 +471,11 @@
 }
 
 .stSlider {
-  padding-bottom: 4px;
+  padding-bottom: 8px;
 }
 
 .stSlider [data-testid="stWidgetLabel"] {
-  margin-bottom: 12px;
+  margin-bottom: 18px;
 }
 
 .stSlider [role="group"] {
@@ -502,7 +496,7 @@
 .stSlider [role="group"] > div > div:has(input) {
   top: 8px !important;
   border: 0;
-  box-shadow: 0 0 0 2px var(--kanvas);
+  box-shadow: 0 0 0 2px var(--white);
 }
 
 /* ---------- Bagian yang bisa dibuka ---------- */

@@ -7,6 +7,7 @@ from markupsafe import Markup
 
 from final_project_app import warna as w
 from final_project_app.domain.capaian import Deret
+from final_project_app.domain.indikator import TAHUN_TARGET
 from final_project_app.komponen.ikon import alamat_data
 from final_project_app.util.kurva import path_area, path_kurva
 
@@ -28,6 +29,10 @@ def _garis_berarsir(titik: Sequence[tuple[float, float]], y_dasar: float, kepeka
         f'<path d="{path_area(titik, y_dasar)}" fill="url(#arsir)"/>'
         f'<path d="{path_kurva(titik)}" stroke="{w.BIRU}" stroke-width="2"/>'
     )
+
+
+TAHUN_AWAL = 2020
+"""Semua kartu mulai dari tahun yang sama supaya bisa dibandingkan."""
 
 
 def cincin_capaian(tercapai: int, total: int) -> Markup:
@@ -52,9 +57,11 @@ def cincin_capaian(tercapai: int, total: int) -> Markup:
 def mini_tren(deret: Deret, target: float) -> Markup:
     """Riwayat (biru), proyeksi (emas), dan target (titik-titik) di kartu indikator."""
     lebar, tinggi, tepi = 288, 56, 4.3
+    awal = min(TAHUN_AWAL, deret.historis[0].tahun)
 
     def posisi(tahun: int, nilai: float) -> tuple[float, float]:
-        return tepi + (tahun - 2020) / 9 * (lebar - 2 * tepi), _tinggi(nilai)
+        bagian = (tahun - awal) / (TAHUN_TARGET - awal)
+        return tepi + bagian * (lebar - 2 * tepi), _tinggi(nilai)
 
     def _tinggi(nilai: float) -> float:
         return tinggi - 4 - nilai * 0.48

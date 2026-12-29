@@ -9,7 +9,7 @@ Aturan utamanya: `main` selalu bisa dijalankan. Semua perubahan masuk lewat pull
    ```bash
    git checkout main
    git pull
-   git checkout -b fitur/unduh-excel
+   git checkout -b fitur/tambah-kegiatan
    ```
 
 2. Kerjakan satu hal saja di branch itu.
@@ -26,7 +26,10 @@ Aturan utamanya: `main` selalu bisa dijalankan. Semua perubahan masuk lewat pull
 4. Unggah branch dan buka pull request ke `main`.
 5. Teman satu tim membaca perubahannya. Setelah disetujui dan pemeriksaan otomatis hijau, gabungkan.
 
-Supaya tidak saling menimpa, bagi pekerjaan per halaman: file di `src/final_project_app/halaman/` dan foldernya di `src/final_project_app/bagian/`. Beri tahu dulu sebelum mengubah `komponen/`, `domain/`, atau `gaya/`, karena dipakai semua halaman.
+Supaya tidak saling menimpa:
+
+- **Data dan model** sudah dipisah menurut modulnya. Publikasi & HKI di `publikasi_hki/`, Penelitian & Pengabdian di `penelitian_pengabdian/`. Ubah milik modulmu saja. Alasannya ada di [Dua modul, satu dashboard](docs/ARSITEKTUR.md#dua-modul-satu-dashboard).
+- **Tampilan** dibagi per halaman: file di `halaman/` dan foldernya di `bagian/`. Beri tahu dulu sebelum mengubah `komponen/`, `domain/`, atau `gaya/`, karena dipakai semua halaman.
 
 ## Pustaka Python
 

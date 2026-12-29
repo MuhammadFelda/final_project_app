@@ -1,53 +1,21 @@
 """Tab Data bersama di halaman Metode."""
 
-from dataclasses import dataclass
-
 from markupsafe import Markup
 
+from final_project_app.data.kegiatan import ambil_kegiatan
+from final_project_app.domain.asal import RingkasanLuaran
+from final_project_app.domain.unit import INSTITUSI
 from final_project_app.komponen.html import gabung, tampil
 from final_project_app.komponen.pilihan import expander
 from final_project_app.komponen.tabel import Kolom, tabel
-from final_project_app.util.format import format_angka
+from final_project_app.publikasi_hki.data import (
+    ambil_data_dasar,
+    ambil_log_pembersihan,
+    ambil_periode,
+    ambil_ringkasan_luaran,
+)
+from final_project_app.util.format import format_angka, format_persen
 
-DATA_INDUK = [
-    (
-        "Dosen dan unit",
-        "Institusi → departemen → prodi, dosen aktif per tahun. Dipakai modul publikasi & HKI dan "
-        "modul Penelitian & Pengabdian.",
-    ),
-    (
-        "Pemadanan nama",
-        "Menautkan penulis publikasi, inventor HKI, dan ketua kegiatan ke data dosen (nama lengkap "
-        "atau inisial + nama belakang). 95% publikasi, 95% HKI, 93% ketua kegiatan tertaut.",
-    ),
-    (
-        "Privasi",
-        "Hanya nama, prodi, dan jabatan fungsional yang ditampilkan. NIP, tanggal lahir, dan data "
-        "pribadi lain tidak dimuat.",
-    ),
-]
-
-
-@dataclass(frozen=True)
-class LogPembersihan:
-    data: str
-    aturan: str
-    sebelum: int
-    sesudah: int
-
-
-LOG_PEMBERSIHAN = [
-    LogPembersihan("Publikasi", "Dedup judul dan lintas sumber per tahun", 8098, 3835),
-    LogPembersihan("Publikasi", "Dedup lintas tahun dan penggabungan co-author", 3835, 3787),
-    LogPembersihan("Publikasi", "Dedup pengenal resmi (ID)", 3787, 3787),
-    LogPembersihan("Publikasi", "Saring paten/HKI dan entri bukan artikel", 3787, 3751),
-    LogPembersihan("Publikasi", "Hapus data kembar hasil cek manual", 3751, 3644),
-    LogPembersihan("HKI", "Gabung SINTA, Sentra HKI PENS, PDKI; dedup ketat", 2456, 1026),
-    LogPembersihan("HKI", "Hapus data kembar hasil cek manual", 1026, 1012),
-    LogPembersihan("Penelitian", "Dedup judul dan tahun (termasuk SK mandiri 2025)", 2182, 2159),
-    LogPembersihan("Penelitian", "Hapus data kembar hasil cek manual", 2159, 2087),
-    LogPembersihan("Penelitian", "Keluarkan kegiatan pengabdian", 2087, 2084),
-]
 KOLOM = [
     Kolom("Data", 110, lambda b: b.data),
     Kolom("Aturan", 610, lambda b: b.aturan),
@@ -75,30 +43,53 @@ def tampilkan() -> None:
                     '<div class="data-induk t-13"><h3 class="tebal">{}</h3><p class="redup">{}</p>'
                     "</div>"
                 ).format(judul, isi)
-                for judul, isi in DATA_INDUK
+                for judul, isi in _data_induk(ambil_ringkasan_luaran())
             )
         )
     )
     with expander("Log pembersihan data", "duplikat dibuang per aturan", "log"):
-        tampil(tabel(KOLOM, LOG_PEMBERSIHAN, "padat", sudut="bawah"))
+        tampil(tabel(KOLOM, ambil_log_pembersihan(), "padat", sudut="bawah"))
+    jumlah = format_angka(ambil_data_dasar(INSTITUSI).penelitian)
+    tahun = ambil_periode().historis
     with expander(
         "Data penelitian P3M (penyebut indikator AR4)",
-        "2.084 judul · 2020–2025",
+        f"{jumlah} judul · {tahun}",
         "penelitian",
         ringkas=True,
     ):
-        tampil(_contoh_penelitian())
+        tampil(_contoh_penelitian(jumlah, tahun))
 
 
-def _contoh_penelitian() -> Markup:
+def _data_induk(luaran: RingkasanLuaran) -> list[tuple[str, str]]:
+    return [
+        (
+            "Dosen dan unit",
+            "Institusi → departemen → prodi, dosen aktif per tahun. Dipakai modul publikasi & HKI "
+            "dan modul Penelitian & Pengabdian.",
+        ),
+        (
+            "Pemadanan nama",
+            "Menautkan penulis publikasi, inventor HKI, dan ketua kegiatan ke data dosen (nama "
+            "lengkap atau inisial + nama belakang). "
+            f"{format_persen(luaran.persen_publikasi_tertaut, 0)} publikasi, "
+            f"{format_persen(luaran.persen_hki_tertaut, 0)} HKI, "
+            f"{format_persen(ambil_kegiatan().persen_tertaut, 0)} ketua kegiatan tertaut.",
+        ),
+        (
+            "Privasi",
+            "Hanya nama, prodi, dan jabatan fungsional yang ditampilkan. NIP, tanggal lahir, dan "
+            "data pribadi lain tidak dimuat.",
+        ),
+    ]
+
+
+def _contoh_penelitian(jumlah: str, tahun: str) -> Markup:
     baris = gabung(
-        Markup(
-            '<p class="rincian penelitian redup"><span>{}</span><b>{}</b><span>{}</span></p>'
-        ).format(*isi)
+        Markup('<p class="rincian redup"><span>{}</span><b>{}</b><span>{}</span></p>').format(*isi)
         for isi in CONTOH_PENELITIAN
     )
     return Markup(
-        '<div class="kotak-rincian"><p class="t-12 redup">2.084 judul penelitian 2020–2025 dari '
+        '<div class="kotak-rincian"><p class="t-12 redup">{} judul penelitian {} dari '
         "P3M, dipakai hanya sebagai penyebut rasio (paten + hak cipta)/penelitian (AR4). Daftar "
         "kegiatan untuk ditelusuri ada di halaman Kegiatan Penelitian &amp; Pengabdian.</p>{}</div>"
-    ).format(baris)
+    ).format(jumlah, tahun, baris)
